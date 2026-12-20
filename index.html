@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Who is this? Family faces</title>
+<style>
+:root{--bg:#f5f2ec;--card:#fff;--ink:#222;--muted:#6b6660;--accent:#2f6f5e;--accent2:#e8f2ee;--line:#e4ded4;--warn:#9a3b2f;--found:#2f6f5e}
+*{box-sizing:border-box}
+body{font-size:17px;margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{background:#2b2724;color:#f5f2ec;padding:22px 24px 18px}
+header h1{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:30px}
+header p{margin:0;color:#cfc7bb;max-width:800px;font-size:15px}
+.gate{background:#fff8e6;border-bottom:1px solid #ecd9a8;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.gate label{font-size:19px;font-weight:600}
+.gate input{font-size:20px;padding:10px 14px;border:2px solid #cfb46a;border-radius:9px;width:280px;max-width:100%}
+.gate button{font-size:20px;padding:10px 26px}
+.gate .msg{font-size:16px;color:var(--warn);flex-basis:100%}
+.bar{position:sticky;top:0;z-index:20;background:#fffdf9;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar input,.bar select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid #cfc7bb;border-radius:7px;background:#fff}
+.bar .grow{flex:1}
+.tabs{display:inline-flex;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0;background:#fff;color:var(--accent);padding:7px 14px;font-size:16px}
+.tabs button.on{background:var(--accent);color:#fff}
+.adminbar{background:#e9f1ff;border-bottom:1px solid #c5d6f2;padding:8px 24px;font-size:15px;color:#24406e}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px}
+button.ghost{background:#fff;color:var(--accent)}
+button.small{padding:4px 9px;font-size:13px}
+button.danger{border-color:#c9a39d;background:#fff;color:var(--warn)}
+button:disabled{opacity:.5;cursor:default}
+#status{font-size:15px;color:var(--muted)}
+#status.ok{color:var(--accent)} #status.err{color:var(--warn)}
+#grid{padding:20px 24px 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px}
+@media (max-width:520px){#grid{grid-template-columns:1fr;padding:12px}.bar{padding:10px 12px}}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent;transition:border-color .6s}
+.card.isfound{border-color:#b9d8cc}
+.card.flash{border-color:#e0a020}
+.top{display:flex;gap:14px}
+.best{width:170px;height:170px;border-radius:9px;object-fit:cover;cursor:zoom-in;flex:none;background:#ddd}
+@media (max-width:520px){.best{width:120px;height:120px}}
+.num{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.title{font-family:Georgia,serif;font-size:22px;margin:2px 0 6px}
+.title.unknown{color:#8a837a;font-style:italic}
+.badge{display:inline-block;font-size:12px;background:var(--found);color:#fff;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:middle;font-family:"Segoe UI",sans-serif;font-style:normal;font-weight:600}
+.thumbs{display:flex;flex-wrap:wrap;gap:4px}
+.thumbs img{width:60px;height:60px;border-radius:6px;object-fit:cover;cursor:zoom-in;background:#ddd}
+details{font-size:13px;color:var(--muted)}
+details ul{margin:6px 0 0;padding-left:18px;max-height:140px;overflow:auto}
+.guesses{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.g{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#faf8f4;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.g.confirmed{background:var(--accent2);border-color:#b9d8cc}
+.g .who{flex:1;min-width:160px}
+.g .nm{font-weight:600}
+.g .meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.vote{white-space:nowrap;padding:5px 10px;font-size:14px}
+.vote.on{background:var(--accent);color:#fff}
+.vote.off{background:#fff;color:var(--accent)}
+form.add{display:flex;flex-wrap:wrap;gap:6px}
+form.add input{font:inherit;font-size:16px;padding:6px 9px;border:1px solid #cfc7bb;border-radius:7px;flex:1;min-width:120px}
+form.add input.note{flex-basis:100%}
+.locked{font-size:14px;color:var(--muted);font-style:italic}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
+/* overview / contact sheet */
+#overview{padding:16px 24px 60px}
+.ovhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;font-size:15px;color:var(--muted)}
+.ovhead a{color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border-radius:10px;padding:6px;box-shadow:0 1px 2px rgba(0,0,0,.1);border:3px solid transparent;display:flex;flex-direction:column;gap:4px}
+.tile.isfound{border-color:var(--found)}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;background:#ddd}
+.tile .tn{font-weight:700;font-size:15px}
+.tile .tl{font-size:14px;line-height:1.25;min-height:2.5em;overflow-wrap:anywhere}
+.tile .tl.found{color:var(--found);font-weight:600}
+.tile .tl.maybe{color:#7a5a12}
+.tile .tl.unk{color:#9a938a;font-style:italic}
+.tile form{display:flex;gap:4px}
+.tile form input{min-width:0;flex:1;font-size:14px;padding:5px 6px;border:1px solid #cfc7bb;border-radius:6px}
+.tile form button{padding:4px 8px;font-size:14px}
+.tile .undo{font-size:12px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;align-self:flex-start;cursor:pointer}
+.hidden{display:none !important}
+#pop{position:fixed;z-index:50;pointer-events:none;display:none;background:#fff;padding:5px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#pop img{display:block;width:340px;height:340px;border-radius:7px;object-fit:cover}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#lb img{max-width:92vw;max-height:88vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#eee;font-size:14px}
+@media print{
+  header,.gate,.bar,.adminbar,#grid,.ovhead,.tile form,.tile .undo{display:none !important}
+  body{background:#fff}
+  #overview{display:block !important;padding:0}
+  .tiles{grid-template-columns:repeat(5,1fr);gap:8px}
+  .tile{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+  .tile.isfound{border:2px solid #000}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Who is this?</h1>
+  <p>These faces were found in our old family photos and videos. Each card is one person, as best a computer could group them,
+  so the same person may appear twice (especially at different ages). If you recognize someone, suggest a name.
+  If someone already suggested the right name, click <b>&#10003; That's right</b> to agree.
+  People marked <b>Found</b> have already been identified.</p>
+</header>
+
+<div class="gate hidden" id="gate">
+  <label for="pw">Family password:</label>
+  <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
+  <button id="unlock">Enter</button>
+  <div class="msg" id="gatemsg"></div>
+</div>
+
+<div class="bar">
+  <input id="me" class="hidden" placeholder="Your name (optional)" maxlength="60" autocomplete="name"
+         title="So others know who suggested a name. You can leave it blank.">
+  <span id="status"></span>
+  <span class="grow"></span>
+  <span class="tabs"><button id="tabCards" class="on">Cards</button><button id="tabOverview">Overview</button></span>
+  <input id="q" placeholder="Search names or files..." type="search">
+  <select id="filter">
+    <option value="all">Everyone</option>
+    <option value="unknown">Still need a name</option>
+    <option value="open">Has guesses, not found</option>
+    <option value="found">Found</option>
+  </select>
+</div>
+<div class="adminbar hidden" id="adminbar">
+  <b>Organizer mode.</b> In <b>Overview</b>, type a name under a face and press Enter to mark that person Found.
+  On a card, use <b>Mark found</b> next to any guess. Click "undo" or <b>Not found</b> to take it back.
+  <button class="small" id="exportBtn" style="margin-left:8px">Download names (for slideshow)</button>
+</div>
+
+<main id="grid"></main>
+
+<section id="overview" class="hidden">
+  <div class="ovhead">
+    <span id="ovcount"></span>
+    <button class="ghost small" id="printBtn">Print this overview</button>
+    <span id="sheetlinks"></span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<div id="pop"><img alt=""></div>
+<div id="lb"><img alt=""><div class="cap"></div></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = (window.API_URL || "").trim();
+  var PEOPLE = window.PEOPLE || [];
+  var SHEETS = window.SHEETS || [];
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var voterId = store.get("wit_vid");
+  if (!voterId) {
+    voterId = "";
+    var a = "abcdefghijklmnopqrstuvwxyz0123456789";
+    for (var i = 0; i < 20; i++) voterId += a[Math.floor(Math.random() * a.length)];
+    store.set("wit_vid", voterId);
+  }
+  var password = store.get("wit_pw");
+  var unlocked = false, isAdmin = false, busy = false, filterTouched = false;
+  var guesses = {};          // personId -> [guess]
+
+  var $ = function (id) { return document.getElementById(id); };
+  var meIn = $("me"), pwIn = $("pw"), statusEl = $("status"), grid = $("grid"), tilesEl = $("tiles");
+  meIn.value = store.get("wit_name");
+  meIn.addEventListener("input", function () { store.set("wit_name", meIn.value.trim()); });
+
+  // A link ending in #key=PASSWORD signs people in with no typing.
+  var m = /[#&]key=([^&]+)/.exec(location.hash);
+  if (m) {
+    try { password = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { password = m[1]; }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+  function showGate(msg) {
+    $("gate").classList.remove("hidden"); meIn.classList.add("hidden");
+    $("gatemsg").textContent = msg || "";
+    if (msg) pwIn.focus();
+  }
+  function hideGate() { $("gate").classList.add("hidden"); meIn.classList.remove("hidden"); }
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    if (text != null) e.textContent = text;   // never innerHTML for user text
+    return e;
+  }
+  function status(msg, kind) { statusEl.textContent = msg; statusEl.className = kind || ""; }
+
+  function api(action, extra) {
+    var body = { action: action, password: password, voterId: voterId };
+    for (var k in extra || {}) body[k] = extra[k];
+    // No custom headers: keeps this a "simple" request that Apps Script accepts.
+    return fetch(API, { method: "POST", body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
+
+  // ------------------------------------------------ image popups
+  var pop = $("pop"), popImg = pop.querySelector("img");
+  var lb = $("lb"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector(".cap");
+  var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  function placePop(ev) {
+    var w = 350, h = 350, pad = 18;
+    var x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > window.innerWidth) x = ev.clientX - w - pad;
+    if (y + h > window.innerHeight) y = Math.max(8, window.innerHeight - h - 8);
+    if (x < 8) x = 8;
+    pop.style.left = x + "px"; pop.style.top = y + "px";
+  }
+  grid.addEventListener("mouseover", function (ev) {
+    var t = ev.target;
+    if (!canHover || !t.matches || !t.matches(".thumbs img")) return;
+    popImg.src = t.src; pop.style.display = "block"; placePop(ev);
+  });
+  grid.addEventListener("mousemove", function (ev) {
+    if (pop.style.display === "block") placePop(ev);
+  });
+  grid.addEventListener("mouseout", function (ev) {
+    if (ev.target.matches && ev.target.matches(".thumbs img")) pop.style.display = "none";
+  });
+  grid.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.matches && (t.matches(".thumbs img") || t.matches("img.best"))) {
+      pop.style.display = "none";
+      lbImg.src = t.src; lbCap.textContent = t.getAttribute("data-cap") || "";
+      lb.style.display = "flex";
+    }
+  });
+  lb.addEventListener("click", function () { lb.style.display = "none"; });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") lb.style.display = "none"; });
+
+  // ------------------------------------------------ status helpers
+  function sortedGuesses(pid) {
+    return (guesses[pid] || []).slice().sort(function (a, b) {
+      return (b.confirmed - a.confirmed) || (b.votes - a.votes) || a.name.localeCompare(b.name);
+    });
+  }
+  function foundName(pid) {
+    var gs = guesses[pid] || [];
+    for (var i = 0; i < gs.length; i++) if (gs[i].confirmed) return gs[i].name;
+    return "";
+  }
+  function titleFor(p) {
+    var f = foundName(p.id), gs = sortedGuesses(p.id);
+    if (f) return { text: f, cls: "title", badge: "Found" };
+    if (gs.length) return { text: "Maybe " + gs[0].name + "?", cls: "title", badge: null };
+    return { text: "Who is this?", cls: "title unknown", badge: null };
+  }
+
+  // ------------------------------------------------ cards
+  function renderGuesses(p, box) {
+    box.textContent = "";
+    if (!API) { box.appendChild(el("div", { "class": "locked" }, "Name suggestions are not switched on yet.")); return; }
+    if (!unlocked) { box.appendChild(el("div", { "class": "locked" }, "Enter the family password at the top of the page to see and suggest names.")); return; }
+    sortedGuesses(p.id).forEach(function (g) {
+      var row = el("div", { "class": "g" + (g.confirmed ? " confirmed" : "") });
+      var who = el("div", { "class": "who" });
+      var nm = el("div", { "class": "nm" }, g.name);
+      if (g.confirmed) nm.appendChild(el("span", { "class": "badge" }, "Found"));
+      who.appendChild(nm);
+      var meta = "suggested by " + g.by;
+      var others = g.voters.filter(function (v) { return v !== g.by; });
+      if (others.length) meta += " \u00b7 agreed: " + others.slice(0, 6).join(", ") + (others.length > 6 ? " +" + (others.length - 6) : "");
+      if (g.note) meta += " \u00b7 \u201c" + g.note + "\u201d";
+      who.appendChild(el("div", { "class": "meta" }, meta));
+      row.appendChild(who);
+      var b = el("button", { "class": "vote " + (g.mine ? "on" : "off"), title: g.mine ? "Click to take back your vote" : "Click if you agree" },
+        (g.mine ? "\u2713 You agree" : "\u2713 That's right") + " (" + g.votes + ")");
+      b.addEventListener("click", function () { vote(g.id, b); });
+      row.appendChild(b);
+      if (isAdmin) {
+        var c = el("button", { "class": "small " + (g.confirmed ? "ghost" : "") }, g.confirmed ? "Not found" : "Mark found");
+        c.addEventListener("click", function () { adminAct("confirm", { guessId: g.id, value: !g.confirmed }, c); });
+        var h = el("button", { "class": "small danger", title: "Hide this guess from everyone" }, "Hide");
+        h.addEventListener("click", function () { adminAct("hide", { guessId: g.id }, h); });
+        row.appendChild(c); row.appendChild(h);
+      }
+      box.appendChild(row);
+    });
+    var f = el("form", { "class": "add" });
+    var nameIn = el("input", { placeholder: "Suggest a name", maxlength: "80", required: "" });
+    var noteIn = el("input", { "class": "note", placeholder: "How you know / relation (optional), e.g. \"Grandpa's sister, 1960s\"", maxlength: "300" });
+    var sub = el("button", { type: "submit" }, "Suggest");
+    f.appendChild(nameIn); f.appendChild(sub);
+    if (isAdmin) {
+      var fb = el("button", { type: "button", "class": "ghost" }, "Mark found");
+      fb.addEventListener("click", function () { markFound(p, nameIn.value, fb); });
+      f.appendChild(fb);
+    }
+    f.appendChild(noteIn);
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault(); suggest(p, nameIn.value, noteIn.value, sub);
+    });
+    box.appendChild(f);
+  }
+
+  var cards = {};  // id -> {card, titleEl, box, tile, tl, tform}
+  function buildCards() {
+    grid.textContent = ""; tilesEl.textContent = "";
+    PEOPLE.forEach(function (p) {
+      var card = el("section", { "class": "card", id: "p" + p.num });
+      var top = el("div", { "class": "top" });
+      top.appendChild(el("img", { "class": "best", src: p.best, loading: "lazy", alt: "Person " + p.num, "data-cap": "#" + p.num }));
+      var info = el("div");
+      info.appendChild(el("div", { "class": "num" }, "#" + p.num + " \u00b7 in " + p.nfiles + " file" + (p.nfiles === 1 ? "" : "s")));
+      var titleEl = el("div", { "class": "title" });
+      info.appendChild(titleEl);
+      if (p.thumbs.length) {
+        var th = el("div", { "class": "thumbs" });
+        p.thumbs.forEach(function (t) {
+          th.appendChild(el("img", { src: t.src, loading: "lazy", alt: "", "data-cap": t.cap }));
+        });
+        info.appendChild(th);
+      }
+      top.appendChild(info);
+      card.appendChild(top);
+      var det = el("details");
+      det.appendChild(el("summary", null, "Where they appear"));
+      var ul = el("ul");
+      p.where.forEach(function (w) { ul.appendChild(el("li", null, w)); });
+      det.appendChild(ul);
+      card.appendChild(det);
+      var box = el("div", { "class": "guesses" });
+      card.appendChild(box);
+      grid.appendChild(card);
+
+      // overview tile
+      var tile = el("div", { "class": "tile" });
+      var timg = el("img", { src: p.best, loading: "lazy", alt: "Person " + p.num, title: "Open #" + p.num });
+      timg.addEventListener("click", function () { openCard(p); });
+      tile.appendChild(timg);
+      tile.appendChild(el("div", { "class": "tn" }, "#" + p.num));
+      var tl = el("div", { "class": "tl" });
+      tile.appendChild(tl);
+      var tform = el("form");
+      tile.appendChild(tform);
+      tilesEl.appendChild(tile);
+
+      cards[p.id] = { card: card, titleEl: titleEl, box: box, p: p, tile: tile, tl: tl, tform: tform };
+    });
+    grid.appendChild(el("div", { "class": "empty", id: "empty", style: "display:none" }, "Nobody matches that search."));
+    tilesEl.appendChild(el("div", { "class": "empty", id: "empty2", style: "display:none" }, "Nobody matches that search."));
+  }
+
+  function renderTile(c) {
+    var p = c.p, f = foundName(p.id), gs = sortedGuesses(p.id);
+    c.tile.className = "tile" + (f ? " isfound" : "");
+    if (f) { c.tl.textContent = "\u2713 " + f; c.tl.className = "tl found"; }
+    else if (unlocked && gs.length) { c.tl.textContent = "Maybe " + gs[0].name + "?"; c.tl.className = "tl maybe"; }
+    else { c.tl.textContent = unlocked ? "Unknown" : ""; c.tl.className = "tl unk"; }
+    c.tform.textContent = "";
+    var old = c.tile.querySelector(".undo");
+    if (old) old.remove();
+    if (!isAdmin) { c.tform.className = "hidden"; return; }
+    if (f) {
+      c.tform.className = "hidden";
+      var u = el("button", { "class": "undo", type: "button" }, "undo");
+      u.addEventListener("click", function () {
+        var g = (guesses[p.id] || []).filter(function (x) { return x.confirmed; })[0];
+        if (g) adminAct("confirm", { guessId: g.id, value: false }, u);
+      });
+      c.tile.appendChild(u);
+    } else {
+      c.tform.className = "";
+      var inp = el("input", { placeholder: gs.length ? gs[0].name : "Name", maxlength: "80", "aria-label": "Name for #" + p.num });
+      var ok = el("button", { type: "submit", title: "Mark found" }, "\u2713");
+      c.tform.appendChild(inp); c.tform.appendChild(ok);
+      c.tform.onsubmit = function (ev) {
+        ev.preventDefault();
+        // Empty box + Enter accepts the top suggestion shown as the hint.
+        markFound(p, inp.value.trim() || (gs.length ? gs[0].name : ""), ok, true);
+      };
+    }
+  }
+
+  function refreshCard(id) {
+    var c = cards[id], t = titleFor(c.p);
+    c.titleEl.textContent = t.text; c.titleEl.className = t.cls;
+    if (t.badge) c.titleEl.appendChild(el("span", { "class": "badge" }, t.badge));
+    c.card.classList.toggle("isfound", !!foundName(id));
+    renderGuesses(c.p, c.box);
+    renderTile(c);
+  }
+  function refreshAll() { PEOPLE.forEach(function (p) { refreshCard(p.id); }); applyFilter(); }
+
+  function stateOf(p) {
+    var gs = guesses[p.id] || [];
+    if (gs.some(function (g) { return g.confirmed; })) return "found";
+    return gs.length ? "open" : "none";
+  }
+  function applyFilter() {
+    var q = $("q").value.trim().toLowerCase(), f = $("filter").value, shown = 0;
+    var counts = { all: 0, unknown: 0, open: 0, found: 0 };
+    PEOPLE.forEach(function (p) {
+      var st = stateOf(p), gs = guesses[p.id] || [];
+      counts.all++; if (st !== "found") counts.unknown++; if (st === "open") counts.open++; if (st === "found") counts.found++;
+      var ok = f === "all" || (f === "unknown" && st !== "found") || (f === "open" && st === "open") || (f === "found" && st === "found");
+      if (ok && q) {
+        var hay = ("#" + p.num + " " + p.where.join(" ") + " " + gs.map(function (g) { return g.name + " " + g.note; }).join(" ")).toLowerCase();
+        ok = hay.indexOf(q) !== -1;
+      }
+      cards[p.id].card.style.display = ok ? "" : "none";
+      cards[p.id].tile.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    });
+    var emptyMsg = (!q && f === "unknown") ? "Everyone has a name now. Thank you for helping!" : "Nobody matches that search.";
+    $("empty").textContent = emptyMsg; $("empty2").textContent = emptyMsg;
+    $("empty").style.display = shown ? "none" : "";
+    $("empty2").style.display = shown ? "none" : "";
+    var labels = { all: "Everyone", unknown: "Still need a name", open: "Has guesses, not found", found: "Found" };
+    Array.prototype.forEach.call($("filter").options, function (o) {
+      o.textContent = labels[o.value] + (unlocked ? " (" + counts[o.value] + ")" : "");
+    });
+    $("ovcount").textContent = unlocked ? (counts.found + " of " + counts.all + " people found") : (counts.all + " people");
+  }
+  $("q").addEventListener("input", applyFilter);
+  $("filter").addEventListener("change", function () { filterTouched = true; applyFilter(); });
+
+  // ------------------------------------------------ views
+  function setView(v) {
+    var ov = v === "overview";
+    $("overview").classList.toggle("hidden", !ov);
+    grid.classList.toggle("hidden", ov);
+    $("tabCards").classList.toggle("on", !ov);
+    $("tabOverview").classList.toggle("on", ov);
+    store.set("wit_view", v);
+  }
+  $("tabCards").addEventListener("click", function () { setView("cards"); });
+  $("tabOverview").addEventListener("click", function () { setView("overview"); });
+  $("printBtn").addEventListener("click", function () { window.print(); });
+  function openCard(p) {
+    setView("cards");
+    var c = cards[p.id];
+    if (c.card.style.display === "none") { $("filter").value = "all"; $("q").value = ""; applyFilter(); }
+    c.card.scrollIntoView({ behavior: "smooth", block: "center" });
+    c.card.classList.add("flash");
+    setTimeout(function () { c.card.classList.remove("flash"); }, 1500);
+  }
+  if (SHEETS.length) {
+    var sl = $("sheetlinks");
+    sl.appendChild(document.createTextNode("Picture sheets: "));
+    SHEETS.forEach(function (s, i) {
+      if (i) sl.appendChild(document.createTextNode(" \u00b7 "));
+      sl.appendChild(el("a", { href: s, target: "_blank", rel: "noopener" }, "Sheet " + (i + 1)));
+    });
+  }
+
+  // ------------------------------------------------ actions
+  function load() {
+    return api("list").then(function (r) {
+      if (!r.ok) throw r;
+      guesses = {};
+      r.guesses.forEach(function (g) { (guesses[g.personId] = guesses[g.personId] || []).push(g); });
+      unlocked = true;
+      isAdmin = !!r.admin;
+      $("adminbar").classList.toggle("hidden", !isAdmin);
+      // Once some people are found, family members start on the ones still unknown.
+      if (!filterTouched && !isAdmin && r.guesses.some(function (g) { return g.confirmed; })) {
+        $("filter").value = "unknown"; filterTouched = true;
+      }
+      refreshAll();
+    });
+  }
+
+  function myName() { return meIn.value.trim() || (isAdmin ? "Organizer" : "A relative"); }
+
+  function handleErr(r) {
+    if (r && r.error === "bad_password") {
+      unlocked = false; isAdmin = false; status("", ""); refreshAll();
+      showGate(pwIn.value || password ? "That password didn't work. Please check it and try again." : "");
+    } else {
+      status("Something went wrong. Please try again in a moment.", "err");
+      if (window.console) console.error(r);
+    }
+  }
+
+  function unlock() {
+    if (!API) return;
+    password = pwIn.value.trim();
+    if (!password) { pwIn.focus(); return; }
+    $("gatemsg").textContent = "Checking...";
+    $("unlock").disabled = true;
+    load().then(function () {
+      store.set("wit_pw", password);
+      hideGate();
+      status(isAdmin ? "Signed in as organizer." : "Welcome! Thank you for helping.", "ok");
+    }).catch(handleErr).then(function () { $("unlock").disabled = false; });
+  }
+  $("unlock").addEventListener("click", unlock);
+  pwIn.addEventListener("keydown", function (e) { if (e.key === "Enter") unlock(); });
+
+  function run(action, payload, btn, okMsg) {
+    if (busy) return;
+    busy = true; if (btn) btn.disabled = true; status("Saving...");
+    var keepView = window.scrollY;
+    api(action, payload).then(function (r) {
+      if (!r.ok) throw r;
+      status(typeof okMsg === "function" ? okMsg(r) : okMsg, "ok");
+      return load();
+    }).then(function () { window.scrollTo(0, keepView); })
+      .catch(handleErr).then(function () { busy = false; if (btn) btn.disabled = false; });
+  }
+
+  function suggest(p, name, note, btn) {
+    name = name.trim();
+    if (!name) return;
+    run("guess", { personId: p.id, personNum: p.num, name: name, note: note.trim(), by: myName() }, btn,
+      function (r) { return r.merged ? "Someone already suggested that name, so we counted your vote." : "Thanks! Name added."; });
+  }
+  function vote(guessId, btn) {
+    run("vote", { guessId: guessId, by: myName() }, btn,
+      function (r) { return r.voted ? "Vote counted." : "Vote removed."; });
+  }
+  function markFound(p, name, btn, focusNext) {
+    name = (name || "").trim();
+    if (!name) { status("Type a name first.", "err"); return; }
+    var nextIdx = -1;
+    if (focusNext) {
+      var vis = PEOPLE.filter(function (x) { return cards[x.id].tile.style.display !== "none"; });
+      nextIdx = vis.indexOf(p);
+      var nextP = vis[nextIdx + 1];
+    }
+    run("found", { personId: p.id, personNum: p.num, name: name, by: myName() }, btn, "#" + p.num + " marked found: " + name);
+    // After saving, jump to the next unnamed face so a first pass goes quickly.
+    if (nextP) {
+      var tries = 0, t = setInterval(function () {
+        if (!busy || ++tries > 40) {
+          clearInterval(t);
+          var inp = cards[nextP.id].tform.querySelector("input");
+          if (inp) inp.focus({ preventScroll: false });
+        }
+      }, 150);
+    }
+  }
+  // Organizer export: every person, the chosen name and all suggestions with votes.
+  function exportNames() {
+    var out = { version: 1, exported: new Date().toISOString(), people: [] };
+    var c = { found: 0, likely: 0, unknown: 0 };
+    PEOPLE.forEach(function (p) {
+      var gs = sortedGuesses(p.id), f = gs.filter(function (g) { return g.confirmed; })[0];
+      var top = f || gs[0];
+      var st = f ? "found" : (gs.length ? "likely" : "unknown");
+      c[st]++;
+      out.people.push({
+        id: p.id, num: p.num, status: st, name: top ? top.name : "", votes: top ? top.votes : 0,
+        guesses: gs.map(function (g) {
+          return { name: g.name, votes: g.votes, voters: g.voters, by: g.by, note: g.note, found: g.confirmed };
+        })
+      });
+    });
+    var blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+    var a = el("a", { href: URL.createObjectURL(blob), download: "names.json" });
+    document.body.appendChild(a); a.click(); a.remove();
+    status("Downloaded names.json: " + c.found + " found, " + c.likely + " likely, " + c.unknown + " unknown.", "ok");
+  }
+  $("exportBtn").addEventListener("click", function () {
+    load().then(exportNames).catch(handleErr);   // refresh first so the file is up to date
+  });
+
+  function adminAct(action, payload, btn) {
+    run(action, payload, btn, action === "hide" ? "Guess hidden." : (payload.value ? "Marked found." : "Marked not found."));
+  }
+
+  buildCards();
+  setView(store.get("wit_view") === "overview" ? "overview" : "cards");
+  refreshAll();
+  if (API && password) {
+    status("Loading names...");
+    load().then(function () { store.set("wit_pw", password); hideGate(); status(isAdmin ? "Signed in as organizer." : "", "ok"); }).catch(handleErr);
+  } else if (API) {
+    showGate("");
+  } else {
+    status("Viewing only (name suggestions not set up yet).");
+  }
+})();
+</script>
+</body>
+</html>
