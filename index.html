@@ -17,6 +17,10 @@ header p{margin:0;color:#cfc7bb;max-width:800px;font-size:15px}
 .gate input{font-size:20px;padding:10px 14px;border:2px solid #cfb46a;border-radius:9px;width:280px;max-width:100%}
 .gate button{font-size:20px;padding:10px 26px}
 .gate .msg{font-size:16px;color:var(--warn);flex-basis:100%}
+.gate .step{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.gate .hint{font-size:15px;color:#6b5a2a;flex-basis:100%}
+#who{font-size:15px;color:var(--muted)}
+#who a{color:var(--accent)}
 .bar{position:sticky;top:0;z-index:20;background:#fffdf9;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar input,.bar select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid #cfc7bb;border-radius:7px;background:#fff}
 .bar .grow{flex:1}
@@ -104,15 +108,22 @@ form.add input.note{flex-basis:100%}
 </header>
 
 <div class="gate hidden" id="gate">
-  <label for="pw">Family password:</label>
-  <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
-  <button id="unlock">Enter</button>
+  <div class="step" id="stepPw">
+    <label for="pw">Family password:</label>
+    <input id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
+    <button id="unlock">Enter</button>
+  </div>
+  <div class="step hidden" id="stepName">
+    <label for="nm">Thank you! What's your name?</label>
+    <input id="nm" maxlength="60" autocomplete="name" enterkeyhint="done">
+    <button id="nameOk">Continue</button>
+    <div class="hint">So everyone knows who suggested each name. For example "Aunt Carol" or "Jim Smith".</div>
+  </div>
   <div class="msg" id="gatemsg"></div>
 </div>
 
 <div class="bar">
-  <input id="me" class="hidden" placeholder="Your name (optional)" maxlength="60" autocomplete="name"
-         title="So others know who suggested a name. You can leave it blank.">
+  <span id="who" class="hidden">Signed in as <b id="whoName"></b> &middot; <a href="#" id="changeName">change name</a></span>
   <span id="status"></span>
   <span class="grow"></span>
   <span class="tabs"><button id="tabCards" class="on">Cards</button><button id="tabOverview">Overview</button></span>
@@ -164,26 +175,45 @@ form.add input.note{flex-basis:100%}
     store.set("wit_vid", voterId);
   }
   var password = store.get("wit_pw");
-  var unlocked = false, isAdmin = false, busy = false, filterTouched = false;
+  var authed = false, unlocked = false, isAdmin = false, busy = false, filterTouched = false;
   var guesses = {};          // personId -> [guess]
 
   var $ = function (id) { return document.getElementById(id); };
-  var meIn = $("me"), pwIn = $("pw"), statusEl = $("status"), grid = $("grid"), tilesEl = $("tiles");
-  meIn.value = store.get("wit_name");
-  meIn.addEventListener("input", function () { store.set("wit_name", meIn.value.trim()); });
+  var pwIn = $("pw"), nmIn = $("nm"), statusEl = $("status"), grid = $("grid"), tilesEl = $("tiles");
+  var userName = store.get("wit_name");
 
   // A link ending in #key=PASSWORD signs people in with no typing.
-  var m = /[#&]key=([^&]+)/.exec(location.hash);
-  if (m) {
-    try { password = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { password = m[1]; }
+  // Add &name=Aunt%20Carol to make a personal link that also fills in their name.
+  function hashParam(k) {
+    var r = new RegExp("[#&]" + k + "=([^&]*)").exec(location.hash);
+    if (!r) return null;
+    try { return decodeURIComponent(r[1].replace(/\+/g, " ")); } catch (e) { return r[1]; }
+  }
+  var linkKey = hashParam("key"), linkName = hashParam("name");
+  if (linkKey) password = linkKey;
+  if (linkName && linkName.trim()) { userName = linkName.trim().slice(0, 60); store.set("wit_name", userName); }
+  if (linkKey || linkName) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   }
-  function showGate(msg) {
-    $("gate").classList.remove("hidden"); meIn.classList.add("hidden");
+
+  function showGate(msg) {   // step 1: password
+    $("gate").classList.remove("hidden"); $("who").classList.add("hidden");
+    $("stepPw").classList.remove("hidden"); $("stepName").classList.add("hidden");
     $("gatemsg").textContent = msg || "";
     if (msg) pwIn.focus();
   }
-  function hideGate() { $("gate").classList.add("hidden"); meIn.classList.remove("hidden"); }
+  function showNameStep() {  // step 2: their name
+    $("gate").classList.remove("hidden"); $("who").classList.add("hidden");
+    $("stepPw").classList.add("hidden"); $("stepName").classList.remove("hidden");
+    $("gatemsg").textContent = "";
+    nmIn.value = userName || "";
+    nmIn.focus();
+  }
+  function hideGate() {
+    $("gate").classList.add("hidden");
+    $("whoName").textContent = userName;
+    $("who").classList.remove("hidden");
+  }
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -260,7 +290,7 @@ form.add input.note{flex-basis:100%}
   function renderGuesses(p, box) {
     box.textContent = "";
     if (!API) { box.appendChild(el("div", { "class": "locked" }, "Name suggestions are not switched on yet.")); return; }
-    if (!unlocked) { box.appendChild(el("div", { "class": "locked" }, "Enter the family password at the top of the page to see and suggest names.")); return; }
+    if (!unlocked) { box.appendChild(el("div", { "class": "locked" }, "Enter the family password and your name at the top of the page to see and suggest names.")); return; }
     sortedGuesses(p.id).forEach(function (g) {
       var row = el("div", { "class": "g" + (g.confirmed ? " confirmed" : "") });
       var who = el("div", { "class": "who" });
@@ -460,7 +490,8 @@ form.add input.note{flex-basis:100%}
       if (!r.ok) throw r;
       guesses = {};
       r.guesses.forEach(function (g) { (guesses[g.personId] = guesses[g.personId] || []).push(g); });
-      unlocked = true;
+      authed = true;
+      unlocked = !!userName;   // fully on once we also know who they are
       isAdmin = !!r.admin;
       $("adminbar").classList.toggle("hidden", !isAdmin);
       // Once some people are found, family members start on the ones still unknown.
@@ -471,11 +502,30 @@ form.add input.note{flex-basis:100%}
     });
   }
 
-  function myName() { return meIn.value.trim() || (isAdmin ? "Organizer" : "A relative"); }
+  function myName() { return userName; }
+
+  // After the password works: ask for a name if we don't have one yet.
+  function afterAuth(welcome) {
+    store.set("wit_pw", password);
+    if (!userName) { showNameStep(); return; }
+    hideGate();
+    status(welcome ? (isAdmin ? "Signed in as organizer." : "Welcome, " + userName + "! Thank you for helping.") : "", "ok");
+  }
+  function saveName() {
+    var n = nmIn.value.replace(/\s+/g, " ").trim().slice(0, 60);
+    if (n.length < 2) { $("gatemsg").textContent = "Please type your name."; nmIn.focus(); return; }
+    userName = n; store.set("wit_name", n);
+    unlocked = authed;
+    hideGate(); refreshAll();
+    status(isAdmin ? "Signed in as organizer." : "Welcome, " + n + "! Thank you for helping.", "ok");
+  }
+  $("nameOk").addEventListener("click", saveName);
+  nmIn.addEventListener("keydown", function (e) { if (e.key === "Enter") saveName(); });
+  $("changeName").addEventListener("click", function (e) { e.preventDefault(); showNameStep(); });
 
   function handleErr(r) {
     if (r && r.error === "bad_password") {
-      unlocked = false; isAdmin = false; status("", ""); refreshAll();
+      authed = false; unlocked = false; isAdmin = false; status("", ""); refreshAll();
       showGate(pwIn.value || password ? "That password didn't work. Please check it and try again." : "");
     } else {
       status("Something went wrong. Please try again in a moment.", "err");
@@ -489,17 +539,15 @@ form.add input.note{flex-basis:100%}
     if (!password) { pwIn.focus(); return; }
     $("gatemsg").textContent = "Checking...";
     $("unlock").disabled = true;
-    load().then(function () {
-      store.set("wit_pw", password);
-      hideGate();
-      status(isAdmin ? "Signed in as organizer." : "Welcome! Thank you for helping.", "ok");
-    }).catch(handleErr).then(function () { $("unlock").disabled = false; });
+    load().then(function () { afterAuth(true); })
+      .catch(handleErr).then(function () { $("unlock").disabled = false; });
   }
   $("unlock").addEventListener("click", unlock);
   pwIn.addEventListener("keydown", function (e) { if (e.key === "Enter") unlock(); });
 
   function run(action, payload, btn, okMsg) {
     if (busy) return;
+    if (!userName) { showNameStep(); return; }
     busy = true; if (btn) btn.disabled = true; status("Saving...");
     var keepView = window.scrollY;
     api(action, payload).then(function (r) {
@@ -575,7 +623,7 @@ form.add input.note{flex-basis:100%}
   refreshAll();
   if (API && password) {
     status("Loading names...");
-    load().then(function () { store.set("wit_pw", password); hideGate(); status(isAdmin ? "Signed in as organizer." : "", "ok"); }).catch(handleErr);
+    load().then(function () { afterAuth(!!linkKey); }).catch(handleErr);
   } else if (API) {
     showGate("");
   } else {
