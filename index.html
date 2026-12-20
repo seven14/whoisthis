@@ -175,7 +175,7 @@ form.add input.note{flex-basis:100%}
     store.set("wit_vid", voterId);
   }
   var password = store.get("wit_pw");
-  var authed = false, unlocked = false, isAdmin = false, busy = false, filterTouched = false;
+  var authed = false, unlocked = false, isAdmin = false, busy = false, filterTouched = false, repairSent = false;
   var guesses = {};          // personId -> [guess]
 
   var $ = function (id) { return document.getElementById(id); };
@@ -489,7 +489,22 @@ form.add input.note{flex-basis:100%}
     return api("list").then(function (r) {
       if (!r.ok) throw r;
       guesses = {};
-      r.guesses.forEach(function (g) { (guesses[g.personId] = guesses[g.personId] || []).push(g); });
+      // Sheets can turn an ID that looks like a number into a number. Fall back
+      // to the person's # so their names still show, and let the organizer's
+      // visit quietly repair the sheet.
+      var known = {}, byNum = {}, broken = {};
+      PEOPLE.forEach(function (p) { known[p.id] = 1; byNum[p.num] = p.id; });
+      r.guesses.forEach(function (g) {
+        if (!known[g.personId] && g.personNum && byNum[g.personNum]) {
+          broken[g.personNum] = byNum[g.personNum];
+          g.personId = byNum[g.personNum];
+        }
+        (guesses[g.personId] = guesses[g.personId] || []).push(g);
+      });
+      if (r.admin && Object.keys(broken).length && !repairSent) {
+        repairSent = true;
+        api("repair", { map: broken }).catch(function () {});
+      }
       authed = true;
       unlocked = !!userName;   // fully on once we also know who they are
       isAdmin = !!r.admin;
