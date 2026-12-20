@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Who is this? Family faces</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6f5e'/%3E%3C/svg%3E">
 <style>
-:root{--bg:#f5f2ec;--card:#fff;--ink:#222;--muted:#6b6660;--accent:#2f6f5e;--accent2:#e8f2ee;--line:#e4ded4;--warn:#9a3b2f;--found:#2f6f5e}
+:root{--bg:#f5f2ec;--card:#fff;--ink:#222;--muted:#6b6660;--accent:#2f6f5e;--accent2:#e8f2ee;--line:#e4ded4;--warn:#9a3b2f;--found:#2f6f5e;--sel:#e0a020}
 *{box-sizing:border-box}
 body{font-size:17px;margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
 header{background:#2b2724;color:#f5f2ec;padding:22px 24px 18px}
@@ -20,18 +21,20 @@ header p{margin:0;color:#cfc7bb;max-width:800px;font-size:15px}
 .gate .step{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .gate .hint{font-size:15px;color:#6b5a2a;flex-basis:100%}
 #who{font-size:15px;color:var(--muted)}
-#who a{color:var(--accent)}
+#who a,#status a{color:var(--accent)}
 .bar{position:sticky;top:0;z-index:20;background:#fffdf9;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .bar input,.bar select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid #cfc7bb;border-radius:7px;background:#fff}
 .bar .grow{flex:1}
 .tabs{display:inline-flex;border:1px solid var(--accent);border-radius:8px;overflow:hidden}
 .tabs button{border:0;border-radius:0;background:#fff;color:var(--accent);padding:7px 14px;font-size:16px}
 .tabs button.on{background:var(--accent);color:#fff}
-.adminbar{background:#e9f1ff;border-bottom:1px solid #c5d6f2;padding:8px 24px;font-size:15px;color:#24406e}
+.adminbar{background:#e9f1ff;border-bottom:1px solid #c5d6f2;padding:8px 24px;font-size:15px;color:#24406e;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adminbar .txt{flex:1;min-width:300px}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px}
 button.ghost{background:#fff;color:var(--accent)}
 button.small{padding:4px 9px;font-size:13px}
 button.danger{border-color:#c9a39d;background:#fff;color:var(--warn)}
+button.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 #status{font-size:15px;color:var(--muted)}
 #status.ok{color:var(--accent)} #status.err{color:var(--warn)}
@@ -39,7 +42,8 @@ button:disabled{opacity:.5;cursor:default}
 @media (max-width:520px){#grid{grid-template-columns:1fr;padding:12px}.bar{padding:10px 12px}}
 .card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:14px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent;transition:border-color .6s}
 .card.isfound{border-color:#b9d8cc}
-.card.flash{border-color:#e0a020}
+.card.flash{border-color:var(--sel)}
+.card.fixing{border-color:var(--sel);box-shadow:0 0 0 3px #f6e3b5}
 .top{display:flex;gap:14px}
 .best{width:170px;height:170px;border-radius:9px;object-fit:cover;cursor:zoom-in;flex:none;background:#ddd}
 @media (max-width:520px){.best{width:120px;height:120px}}
@@ -48,7 +52,15 @@ button:disabled{opacity:.5;cursor:default}
 .title.unknown{color:#8a837a;font-style:italic}
 .badge{display:inline-block;font-size:12px;background:var(--found);color:#fff;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:middle;font-family:"Segoe UI",sans-serif;font-style:normal;font-weight:600}
 .thumbs{display:flex;flex-wrap:wrap;gap:4px}
-.thumbs img{width:60px;height:60px;border-radius:6px;object-fit:cover;cursor:zoom-in;background:#ddd}
+.thumbs img{width:60px;height:60px;border-radius:6px;object-fit:cover;cursor:zoom-in;background:#ddd;border:3px solid transparent}
+.fixing .thumbs img{cursor:pointer;width:72px;height:72px}
+.thumbs img.sel{border-color:var(--sel);opacity:.75}
+.morebtn{margin-top:4px}
+.dup{font-size:14px;background:#fff6e0;border:1px solid #ecd9a8;border-radius:8px;padding:6px 10px}
+.fixbar{background:#fff6e0;border:1px solid #ecd9a8;border-radius:9px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px}
+.fixbar input{font:inherit;font-size:15px;padding:6px 9px;border:1px solid #cfc7bb;border-radius:7px;min-width:220px;flex:1}
+.fixbar .hint{flex-basis:100%;font-size:13px;color:#6b5a2a}
+.toolrow{display:flex;gap:8px;flex-wrap:wrap}
 details{font-size:13px;color:var(--muted)}
 details ul{margin:6px 0 0;padding-left:18px;max-height:140px;overflow:auto}
 .guesses{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
@@ -65,7 +77,6 @@ form.add input{font:inherit;font-size:16px;padding:6px 9px;border:1px solid #cfc
 form.add input.note{flex-basis:100%}
 .locked{font-size:14px;color:var(--muted);font-style:italic}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px}
-/* overview / contact sheet */
 #overview{padding:16px 24px 60px}
 .ovhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;font-size:15px;color:var(--muted)}
 .ovhead a{color:var(--accent)}
@@ -74,6 +85,7 @@ form.add input.note{flex-basis:100%}
 .tile.isfound{border-color:var(--found)}
 .tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;background:#ddd}
 .tile .tn{font-weight:700;font-size:15px}
+.tile .tn span{font-weight:400;color:var(--muted);font-size:13px}
 .tile .tl{font-size:14px;line-height:1.25;min-height:2.5em;overflow-wrap:anywhere}
 .tile .tl.found{color:var(--found);font-weight:600}
 .tile .tl.maybe{color:#7a5a12}
@@ -83,11 +95,20 @@ form.add input.note{flex-basis:100%}
 .tile form button{padding:4px 8px;font-size:14px}
 .tile .undo{font-size:12px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;align-self:flex-start;cursor:pointer}
 .hidden{display:none !important}
-#pop{position:fixed;z-index:50;pointer-events:none;display:none;background:#fff;padding:5px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#pop img{display:block;width:340px;height:340px;border-radius:7px;object-fit:cover}
-#lb{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out}
-#lb img{max-width:92vw;max-height:88vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-#lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#eee;font-size:14px}
+#pop{position:fixed;z-index:50;pointer-events:none;display:none;background:#fff;padding:5px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:330px}
+#pop .pf{display:block;width:200px;height:200px;border-radius:7px;object-fit:cover;margin:0 auto}
+#pop .pcap{font-size:12px;color:#555;padding:4px 2px 0;overflow-wrap:anywhere}
+.ctx{position:relative;display:inline-block;line-height:0}
+.ctx img{display:block}
+.ctx .hl{position:absolute;border:3px solid #ffd23f;border-radius:4px;box-shadow:0 0 0 2000px rgba(0,0,0,.25);pointer-events:none}
+#pop .ctxwrap{margin-top:5px;text-align:center;line-height:0}
+#pop .ctx{overflow:hidden;border-radius:6px}
+#pop .ctx img{max-width:320px;max-height:280px;width:auto;height:auto}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.9);display:none;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out;gap:10px}
+#lb .ctx img,#lb .face{max-width:92vw;max-height:82vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lb .cap{color:#eee;font-size:15px;text-align:center;padding:0 12px}
+#lb .lbtools{display:flex;gap:8px}
+#lb .lbtools button{background:#fff;color:#222;border-color:#fff;padding:6px 12px;font-size:14px}
 @media print{
   header,.gate,.bar,.adminbar,#grid,.ovhead,.tile form,.tile .undo{display:none !important}
   body{background:#fff}
@@ -136,9 +157,11 @@ form.add input.note{flex-basis:100%}
   </select>
 </div>
 <div class="adminbar hidden" id="adminbar">
-  <b>Organizer mode.</b> In <b>Overview</b>, type a name under a face and press Enter to mark that person Found.
-  On a card, use <b>Mark found</b> next to any guess. Click "undo" or <b>Not found</b> to take it back.
-  <button class="small" id="exportBtn" style="margin-left:8px">Download names (for slideshow)</button>
+  <span class="txt"><b>Organizer mode.</b> Type a name under a face in <b>Overview</b> and press Enter to mark it Found.
+  Picking a name that is already found adds these faces to that person.
+  Use <b>Fix faces</b> on a card to move wrong faces to someone else.</span>
+  <button class="small hidden" id="combineBtn">Combine people with the same name</button>
+  <button class="small" id="exportBtn">Download names (for slideshow)</button>
 </div>
 
 <main id="grid"></main>
@@ -152,8 +175,15 @@ form.add input.note{flex-basis:100%}
   <div class="tiles" id="tiles"></div>
 </section>
 
-<div id="pop"><img alt=""></div>
-<div id="lb"><img alt=""><div class="cap"></div></div>
+<datalist id="dlFound"></datalist>
+<datalist id="dlPeople"></datalist>
+<div id="pop"><img class="pf" alt=""><div class="ctxwrap"><div class="ctx"><img alt=""><div class="hl"></div></div></div><div class="pcap"></div></div>
+<div id="lb">
+  <div class="ctx"><img alt=""><div class="hl"></div></div>
+  <img class="face hidden" alt="">
+  <div class="cap"></div>
+  <div class="lbtools"><button type="button" id="lbToggle">Show face only</button><button type="button" id="lbClose">Close</button></div>
+</div>
 
 <script src="config.js"></script>
 <script src="data.js"></script>
@@ -161,7 +191,7 @@ form.add input.note{flex-basis:100%}
 (function () {
   "use strict";
   var API = (window.API_URL || "").trim();
-  var PEOPLE = window.PEOPLE || [];
+  var SCAN = window.PEOPLE || [];
   var SHEETS = window.SHEETS || [];
   var store = {
     get: function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
@@ -175,13 +205,67 @@ form.add input.note{flex-basis:100%}
     store.set("wit_vid", voterId);
   }
   var password = store.get("wit_pw");
+  var userName = store.get("wit_name");
   var authed = false, unlocked = false, isAdmin = false, busy = false, filterTouched = false, repairSent = false;
-  var guesses = {};          // personId -> [guess]
+  var guesses = {};            // personId -> [guess]
+  var moves = {}, moveTargets = [], movesSig = "";
 
   var $ = function (id) { return document.getElementById(id); };
   var pwIn = $("pw"), nmIn = $("nm"), statusEl = $("status"), grid = $("grid"), tilesEl = $("tiles");
-  var userName = store.get("wit_name");
 
+  function fmtTime(sec) {
+    sec = Math.floor(sec); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  // ------------------------------------------------ people model
+  // The scan decides who each face belongs to; the organizer's moves override it.
+  var faceById = {}, maxScanNum = 0, scanIds = {};
+  SCAN.forEach(function (p) {
+    scanIds[p.id] = 1;
+    if (p.num > maxScanNum) maxScanNum = p.num;
+    p.faces.forEach(function (f) { f.home = p.id; faceById[f.fid] = f; });
+  });
+  var persons = [], personById = {}, ownerOf = {};
+
+  function regroup() {
+    var byId = {}, list = [];
+    SCAN.forEach(function (p) {
+      var q = { id: p.id, num: p.num, faces: [], homeBest: p.faces.length ? p.faces[0].fid : null, bigBest: p.best };
+      byId[p.id] = q; list.push(q);
+    });
+    var n = maxScanNum;
+    moveTargets.forEach(function (to) {
+      if (!byId[to]) { var q = { id: to, num: ++n, faces: [], homeBest: null, bigBest: null, split: true }; byId[to] = q; list.push(q); }
+    });
+    ownerOf = {};
+    SCAN.forEach(function (p) {
+      p.faces.forEach(function (f) {
+        var o = moves[f.fid] && byId[moves[f.fid]] ? moves[f.fid] : p.id;
+        ownerOf[f.fid] = o;
+        byId[o].faces.push(f);
+      });
+    });
+    list.forEach(function (q) {
+      q.faces.sort(function (x, y) { return (x.home !== q.id) - (y.home !== q.id); });
+      var hb = null;
+      q.faces.forEach(function (f) { if (f.fid === q.homeBest) hb = f; });
+      q.bestFace = hb || q.faces[0];
+      q.bestSrc = hb ? q.bigBest : (q.bestFace ? q.bestFace.src : "");
+      var files = {};
+      q.where = [];
+      q.faces.forEach(function (f) {
+        files[f.file] = 1;
+        q.where.push(f.t && f.t.length ? f.file + " @ " + f.t.map(fmtTime).join(", ") : f.file);
+      });
+      q.where.sort();
+      q.nfiles = Object.keys(files).length;
+    });
+    personById = byId;
+    persons = list.filter(function (q) { return q.faces.length; });
+  }
+
+  // ------------------------------------------------ sign-in
   // A link ending in #key=PASSWORD signs people in with no typing.
   // Add &name=Aunt%20Carol to make a personal link that also fills in their name.
   function hashParam(k) {
@@ -195,14 +279,13 @@ form.add input.note{flex-basis:100%}
   if (linkKey || linkName) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   }
-
-  function showGate(msg) {   // step 1: password
+  function showGate(msg) {
     $("gate").classList.remove("hidden"); $("who").classList.add("hidden");
     $("stepPw").classList.remove("hidden"); $("stepName").classList.add("hidden");
     $("gatemsg").textContent = msg || "";
     if (msg) pwIn.focus();
   }
-  function showNameStep() {  // step 2: their name
+  function showNameStep() {
     $("gate").classList.remove("hidden"); $("who").classList.add("hidden");
     $("stepPw").classList.add("hidden"); $("stepName").classList.remove("hidden");
     $("gatemsg").textContent = "";
@@ -223,7 +306,15 @@ form.add input.note{flex-basis:100%}
     if (text != null) e.textContent = text;   // never innerHTML for user text
     return e;
   }
-  function status(msg, kind) { statusEl.textContent = msg; statusEl.className = kind || ""; }
+  function status(msg, kind, undoFn) {
+    statusEl.textContent = msg; statusEl.className = kind || "";
+    if (undoFn) {
+      statusEl.appendChild(document.createTextNode(" "));
+      var u = el("a", { href: "#" }, "Undo");
+      u.addEventListener("click", function (e) { e.preventDefault(); undoFn(); });
+      statusEl.appendChild(u);
+    }
+  }
 
   function api(action, extra) {
     var body = { action: action, password: password, voterId: voterId };
@@ -234,12 +325,21 @@ form.add input.note{flex-basis:100%}
   }
 
   // ------------------------------------------------ image popups
-  var pop = $("pop"), popImg = pop.querySelector("img");
-  var lb = $("lb"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector(".cap");
+  // Hover a face: face + the whole photo it came from, with the face outlined.
+  // Click a face: the whole photo full-screen (or just the face if there's no photo).
+  var pop = $("pop"), popFace = pop.querySelector(".pf"), popCtx = pop.querySelector(".ctxwrap"),
+      popCtxImg = popCtx.querySelector("img"), popHl = popCtx.querySelector(".hl"), popCap = pop.querySelector(".pcap");
+  var lb = $("lb"), lbCtx = lb.querySelector(".ctx"), lbCtxImg = lbCtx.querySelector("img"), lbHl = lbCtx.querySelector(".hl"),
+      lbFace = lb.querySelector(".face"), lbCap = lb.querySelector(".cap"), lbToggle = $("lbToggle"), lbShowingFace = false, lbF = null;
   var canHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  function setHl(hl, box) {
+    hl.style.left = (box[0] * 100) + "%"; hl.style.top = (box[1] * 100) + "%";
+    hl.style.width = (box[2] * 100) + "%"; hl.style.height = (box[3] * 100) + "%";
+  }
+  function faceOfImg(img) { return faceById[img.getAttribute("data-fid")] || null; }
   function placePop(ev) {
-    var w = 350, h = 350, pad = 18;
+    var w = pop.offsetWidth || 340, h = pop.offsetHeight || 460, pad = 18;
     var x = ev.clientX + pad, y = ev.clientY + pad;
     if (x + w > window.innerWidth) x = ev.clientX - w - pad;
     if (y + h > window.innerHeight) y = Math.max(8, window.innerHeight - h - 8);
@@ -248,27 +348,60 @@ form.add input.note{flex-basis:100%}
   }
   grid.addEventListener("mouseover", function (ev) {
     var t = ev.target;
-    if (!canHover || !t.matches || !t.matches(".thumbs img")) return;
-    popImg.src = t.src; pop.style.display = "block"; placePop(ev);
+    if (!canHover || !t.matches || !t.matches(".thumbs img, img.best")) return;
+    var f = faceOfImg(t);
+    popFace.src = t.src;
+    popFace.classList.toggle("hidden", t.matches("img.best"));
+    if (f && f.ctx) { popCtxImg.src = f.ctx; setHl(popHl, f.box); popCtx.classList.remove("hidden"); }
+    else popCtx.classList.add("hidden");
+    popCap.textContent = f ? f.cap : "";
+    pop.style.display = "block"; placePop(ev);
   });
   grid.addEventListener("mousemove", function (ev) {
     if (pop.style.display === "block") placePop(ev);
   });
   grid.addEventListener("mouseout", function (ev) {
-    if (ev.target.matches && ev.target.matches(".thumbs img")) pop.style.display = "none";
+    if (ev.target.matches && ev.target.matches(".thumbs img, img.best")) pop.style.display = "none";
   });
-  grid.addEventListener("click", function (ev) {
-    var t = ev.target;
-    if (t.matches && (t.matches(".thumbs img") || t.matches("img.best"))) {
-      pop.style.display = "none";
-      lbImg.src = t.src; lbCap.textContent = t.getAttribute("data-cap") || "";
-      lb.style.display = "flex";
-    }
-  });
+
+  function showLb(f, faceSrc) {
+    lbF = { f: f, faceSrc: faceSrc };
+    lbShowingFace = !(f && f.ctx);
+    drawLb();
+    lb.style.display = "flex";
+  }
+  function drawLb() {
+    var f = lbF.f;
+    lbCtx.classList.toggle("hidden", lbShowingFace);
+    lbFace.classList.toggle("hidden", !lbShowingFace);
+    if (lbShowingFace) lbFace.src = lbF.faceSrc;
+    else { lbCtxImg.src = f.ctx; setHl(lbHl, f.box); }
+    lbCap.textContent = f ? f.cap + (f.ctx && !lbShowingFace ? "  (whole picture; this face is outlined)" : "") : "";
+    lbToggle.classList.toggle("hidden", !(f && f.ctx));
+    lbToggle.textContent = lbShowingFace ? "Show whole picture" : "Show face only";
+  }
+  lbToggle.addEventListener("click", function (e) { e.stopPropagation(); lbShowingFace = !lbShowingFace; drawLb(); });
   lb.addEventListener("click", function () { lb.style.display = "none"; });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") lb.style.display = "none"; });
 
-  // ------------------------------------------------ status helpers
+  grid.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t.matches) return;
+    var fixingCard = t.closest(".card.fixing");
+    if (fixingCard && t.matches(".thumbs img")) {     // Fix faces mode: click selects
+      var c = cardByEl(fixingCard), fid = t.getAttribute("data-fid");
+      if (c.sel[fid]) delete c.sel[fid]; else c.sel[fid] = 1;
+      t.classList.toggle("sel", !!c.sel[fid]);
+      renderFixbar(c);
+      return;
+    }
+    if (t.matches(".thumbs img") || t.matches("img.best")) {
+      pop.style.display = "none";
+      showLb(faceOfImg(t), t.src);
+    }
+  });
+
+  // ------------------------------------------------ names
   function sortedGuesses(pid) {
     return (guesses[pid] || []).slice().sort(function (a, b) {
       return (b.confirmed - a.confirmed) || (b.votes - a.votes) || a.name.localeCompare(b.name);
@@ -279,19 +412,58 @@ form.add input.note{flex-basis:100%}
     for (var i = 0; i < gs.length; i++) if (gs[i].confirmed) return gs[i].name;
     return "";
   }
-  function titleFor(p) {
-    var f = foundName(p.id), gs = sortedGuesses(p.id);
+  function titleFor(q) {
+    var f = foundName(q.id), gs = sortedGuesses(q.id);
     if (f) return { text: f, cls: "title", badge: "Found" };
     if (gs.length) return { text: "Maybe " + gs[0].name + "?", cls: "title", badge: null };
     return { text: "Who is this?", cls: "title unknown", badge: null };
   }
+  // found name (lowercase) -> people with that name, most faces first
+  function foundGroups() {
+    var g = {};
+    persons.forEach(function (q) {
+      var f = foundName(q.id);
+      if (f) (g[f.toLowerCase()] = g[f.toLowerCase()] || []).push(q);
+    });
+    for (var k in g) g[k].sort(function (a, b) { return b.faces.length - a.faces.length || a.num - b.num; });
+    return g;
+  }
+  function personLabel(q) {
+    var f = foundName(q.id);
+    if (f) return f + " (#" + q.num + ")";
+    var gs = sortedGuesses(q.id);
+    return "#" + q.num + (gs.length ? " - maybe " + gs[0].name : "");
+  }
+  // "Mark (#28)", "#41", or just "Mark" -> that person
+  function findTarget(text, selfId) {
+    text = (text || "").trim();
+    if (!text) return null;
+    var m = /#\s*(\d+)/.exec(text);
+    if (m) {
+      var n = parseInt(m[1], 10);
+      for (var i = 0; i < persons.length; i++) if (persons[i].num === n && persons[i].id !== selfId) return persons[i];
+      return null;
+    }
+    var grp = foundGroups()[text.toLowerCase()] || [];
+    grp = grp.filter(function (q) { return q.id !== selfId; });
+    return grp[0] || null;
+  }
+  function refreshLists() {
+    var dlF = $("dlFound"), dlP = $("dlPeople"), seen = {};
+    dlF.textContent = ""; dlP.textContent = "";
+    persons.forEach(function (q) {
+      var f = foundName(q.id);
+      if (f && !seen[f.toLowerCase()]) { seen[f.toLowerCase()] = 1; dlF.appendChild(el("option", { value: f })); }
+      dlP.appendChild(el("option", { value: personLabel(q) }));
+    });
+  }
 
   // ------------------------------------------------ cards
-  function renderGuesses(p, box) {
+  function renderGuesses(q, box) {
     box.textContent = "";
     if (!API) { box.appendChild(el("div", { "class": "locked" }, "Name suggestions are not switched on yet.")); return; }
     if (!unlocked) { box.appendChild(el("div", { "class": "locked" }, "Enter the family password and your name at the top of the page to see and suggest names.")); return; }
-    sortedGuesses(p.id).forEach(function (g) {
+    sortedGuesses(q.id).forEach(function (g) {
       var row = el("div", { "class": "g" + (g.confirmed ? " confirmed" : "") });
       var who = el("div", { "class": "who" });
       var nm = el("div", { "class": "nm" }, g.name);
@@ -309,7 +481,10 @@ form.add input.note{flex-basis:100%}
       row.appendChild(b);
       if (isAdmin) {
         var c = el("button", { "class": "small " + (g.confirmed ? "ghost" : "") }, g.confirmed ? "Not found" : "Mark found");
-        c.addEventListener("click", function () { adminAct("confirm", { guessId: g.id, value: !g.confirmed }, c); });
+        c.addEventListener("click", function () {
+          if (g.confirmed) adminAct("confirm", { guessId: g.id, value: false }, c);
+          else markFound(q, g.name, c, false, g.id);
+        });
         var h = el("button", { "class": "small danger", title: "Hide this guess from everyone" }, "Hide");
         h.addEventListener("click", function () { adminAct("hide", { guessId: g.id }, h); });
         row.appendChild(c); row.appendChild(h);
@@ -318,72 +493,139 @@ form.add input.note{flex-basis:100%}
     });
     var f = el("form", { "class": "add" });
     var nameIn = el("input", { placeholder: "Suggest a name", maxlength: "80", required: "" });
+    if (isAdmin) nameIn.setAttribute("list", "dlFound");
     var noteIn = el("input", { "class": "note", placeholder: "How you know / relation (optional), e.g. \"Grandpa's sister, 1960s\"", maxlength: "300" });
     var sub = el("button", { type: "submit" }, "Suggest");
     f.appendChild(nameIn); f.appendChild(sub);
     if (isAdmin) {
       var fb = el("button", { type: "button", "class": "ghost" }, "Mark found");
-      fb.addEventListener("click", function () { markFound(p, nameIn.value, fb); });
+      fb.addEventListener("click", function () { markFound(q, nameIn.value, fb); });
       f.appendChild(fb);
     }
     f.appendChild(noteIn);
     f.addEventListener("submit", function (ev) {
-      ev.preventDefault(); suggest(p, nameIn.value, noteIn.value, sub);
+      ev.preventDefault(); suggest(q, nameIn.value, noteIn.value, sub);
     });
     box.appendChild(f);
   }
 
-  var cards = {};  // id -> {card, titleEl, box, tile, tl, tform}
+  var cards = {};   // personId -> card parts
+  function cardByEl(node) { return cards[node.getAttribute("data-pid")]; }
+
   function buildCards() {
-    grid.textContent = ""; tilesEl.textContent = "";
-    PEOPLE.forEach(function (p) {
-      var card = el("section", { "class": "card", id: "p" + p.num });
+    var keep = {};   // remember open "fix" / "show all" states across rebuilds
+    for (var id in cards) keep[id] = { fixing: cards[id].fixing, expanded: cards[id].expanded };
+    grid.textContent = ""; tilesEl.textContent = ""; cards = {};
+    persons.forEach(function (q) {
+      var card = el("section", { "class": "card", id: "p" + q.num, "data-pid": q.id });
       var top = el("div", { "class": "top" });
-      top.appendChild(el("img", { "class": "best", src: p.best, loading: "lazy", alt: "Person " + p.num, "data-cap": "#" + p.num }));
+      var best = el("img", { "class": "best", src: q.bestSrc, loading: "lazy", alt: "Person " + q.num, "data-fid": q.bestFace.fid });
+      top.appendChild(best);
       var info = el("div");
-      info.appendChild(el("div", { "class": "num" }, "#" + p.num + " \u00b7 in " + p.nfiles + " file" + (p.nfiles === 1 ? "" : "s")));
+      var numEl = el("div", { "class": "num" });
+      info.appendChild(numEl);
       var titleEl = el("div", { "class": "title" });
       info.appendChild(titleEl);
-      if (p.thumbs.length) {
-        var th = el("div", { "class": "thumbs" });
-        p.thumbs.forEach(function (t) {
-          th.appendChild(el("img", { src: t.src, loading: "lazy", alt: "", "data-cap": t.cap }));
-        });
-        info.appendChild(th);
-      }
+      var thumbs = el("div", { "class": "thumbs" });
+      info.appendChild(thumbs);
+      var more = el("button", { "class": "link morebtn hidden", type: "button" });
+      info.appendChild(more);
       top.appendChild(info);
       card.appendChild(top);
+      var dup = el("div", { "class": "dup hidden" });
+      card.appendChild(dup);
+      var tools = el("div", { "class": "toolrow hidden" });
+      var fixBtn = el("button", { "class": "small ghost", type: "button" }, "Fix faces");
+      tools.appendChild(fixBtn);
+      card.appendChild(tools);
+      var fixbar = el("div", { "class": "fixbar hidden" });
+      card.appendChild(fixbar);
       var det = el("details");
       det.appendChild(el("summary", null, "Where they appear"));
       var ul = el("ul");
-      p.where.forEach(function (w) { ul.appendChild(el("li", null, w)); });
       det.appendChild(ul);
       card.appendChild(det);
       var box = el("div", { "class": "guesses" });
       card.appendChild(box);
       grid.appendChild(card);
 
-      // overview tile
       var tile = el("div", { "class": "tile" });
-      var timg = el("img", { src: p.best, loading: "lazy", alt: "Person " + p.num, title: "Open #" + p.num });
-      timg.addEventListener("click", function () { openCard(p); });
+      var timg = el("img", { src: q.bestSrc, loading: "lazy", alt: "Person " + q.num, title: "Open #" + q.num });
       tile.appendChild(timg);
-      tile.appendChild(el("div", { "class": "tn" }, "#" + p.num));
+      var tn = el("div", { "class": "tn" }, "#" + q.num);
+      tile.appendChild(tn);
       var tl = el("div", { "class": "tl" });
       tile.appendChild(tl);
       var tform = el("form");
       tile.appendChild(tform);
       tilesEl.appendChild(tile);
 
-      cards[p.id] = { card: card, titleEl: titleEl, box: box, p: p, tile: tile, tl: tl, tform: tform };
+      var c = { q: q, card: card, numEl: numEl, titleEl: titleEl, thumbs: thumbs, more: more, dup: dup, tools: tools,
+                fixbar: fixbar, ul: ul, box: box, tile: tile, tn: tn, tl: tl, tform: tform, sel: {},
+                fixing: keep[q.id] ? keep[q.id].fixing : false, expanded: keep[q.id] ? keep[q.id].expanded : false };
+      cards[q.id] = c;
+      timg.addEventListener("click", function () { openCard(q.id); });
+      more.addEventListener("click", function () { c.expanded = !c.expanded; renderThumbs(c); });
+      fixBtn.addEventListener("click", function () { c.fixing = !c.fixing; c.sel = {}; renderThumbs(c); renderFixbar(c); });
     });
-    grid.appendChild(el("div", { "class": "empty", id: "empty", style: "display:none" }, "Nobody matches that search."));
-    tilesEl.appendChild(el("div", { "class": "empty", id: "empty2", style: "display:none" }, "Nobody matches that search."));
+    grid.appendChild(el("div", { "class": "empty", id: "empty", style: "display:none" }));
+    tilesEl.appendChild(el("div", { "class": "empty", id: "empty2", style: "display:none" }));
+  }
+
+  function renderThumbs(c) {
+    var q = c.q, list;
+    c.card.classList.toggle("fixing", c.fixing && isAdmin);
+    c.tools.querySelector("button").textContent = c.fixing ? "Done fixing" : "Fix faces";
+    if (c.fixing && isAdmin) list = q.faces;            // every face, best one included
+    else {
+      var others = q.faces.filter(function (f) { return f !== q.bestFace; });
+      list = c.expanded ? others : others.slice(0, 12);
+      c.more.classList.toggle("hidden", others.length <= 12);
+      c.more.textContent = c.expanded ? "Show fewer" : "Show all " + others.length + " faces";
+    }
+    if (c.fixing && isAdmin) c.more.classList.add("hidden");
+    c.thumbs.textContent = "";
+    list.forEach(function (f) {
+      c.thumbs.appendChild(el("img", { src: f.src, loading: "lazy", alt: "", "data-fid": f.fid,
+                                       "class": c.sel[f.fid] ? "sel" : "" }));
+    });
+  }
+
+  function renderFixbar(c) {
+    var bar = c.fixbar, q = c.q;
+    bar.textContent = "";
+    bar.classList.toggle("hidden", !(c.fixing && isAdmin));
+    if (!(c.fixing && isAdmin)) return;
+    var ids = Object.keys(c.sel);
+    bar.appendChild(el("b", null, ids.length ? ids.length + " selected" : "Click the faces that are NOT this person."));
+    var all = el("button", { "class": "small ghost", type: "button" }, ids.length === q.faces.length ? "Select none" : "Select all");
+    all.addEventListener("click", function () {
+      if (ids.length === q.faces.length) c.sel = {}; else q.faces.forEach(function (f) { c.sel[f.fid] = 1; });
+      renderThumbs(c); renderFixbar(c);
+    });
+    bar.appendChild(all);
+    var target = el("input", { list: "dlPeople", placeholder: "Move to: type a name or #number" });
+    var mv = el("button", { type: "button" }, "Move");
+    var nw = el("button", { "class": "ghost", type: "button", title: "None of the existing people: make a new card for these faces" }, "New person");
+    mv.disabled = nw.disabled = !ids.length;
+    mv.addEventListener("click", function () {
+      var t = findTarget(target.value, q.id);
+      if (!t) { status("Pick a person from the list, or type #number (for example #12).", "err"); target.focus(); return; }
+      moveFaces(ids, t.id, mv, ids.length + " face" + (ids.length > 1 ? "s" : "") + " moved to " + personLabel(t) + ".");
+    });
+    target.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); mv.click(); } });
+    nw.addEventListener("click", function () {
+      moveFaces(ids, "new", nw, ids.length + " face" + (ids.length > 1 ? "s" : "") + " moved to a new person.");
+    });
+    bar.appendChild(target); bar.appendChild(mv); bar.appendChild(nw);
+    bar.appendChild(el("div", { "class": "hint" }, "Hover a face to see the whole photo it came from. Moving every face empties this card and it disappears."));
   }
 
   function renderTile(c) {
-    var p = c.p, f = foundName(p.id), gs = sortedGuesses(p.id);
+    var q = c.q, f = foundName(q.id), gs = sortedGuesses(q.id);
     c.tile.className = "tile" + (f ? " isfound" : "");
+    c.tn.textContent = "#" + q.num + " ";
+    c.tn.appendChild(el("span", null, q.faces.length + " face" + (q.faces.length === 1 ? "" : "s")));
     if (f) { c.tl.textContent = "\u2713 " + f; c.tl.className = "tl found"; }
     else if (unlocked && gs.length) { c.tl.textContent = "Maybe " + gs[0].name + "?"; c.tl.className = "tl maybe"; }
     else { c.tl.textContent = unlocked ? "Unknown" : ""; c.tl.className = "tl unk"; }
@@ -393,56 +635,87 @@ form.add input.note{flex-basis:100%}
     if (!isAdmin) { c.tform.className = "hidden"; return; }
     if (f) {
       c.tform.className = "hidden";
-      var u = el("button", { "class": "undo", type: "button" }, "undo");
+      var u = el("button", { "class": "undo", type: "button" }, "undo found");
       u.addEventListener("click", function () {
-        var g = (guesses[p.id] || []).filter(function (x) { return x.confirmed; })[0];
+        var g = (guesses[q.id] || []).filter(function (x) { return x.confirmed; })[0];
         if (g) adminAct("confirm", { guessId: g.id, value: false }, u);
       });
       c.tile.appendChild(u);
     } else {
       c.tform.className = "";
-      var inp = el("input", { placeholder: gs.length ? gs[0].name : "Name", maxlength: "80", "aria-label": "Name for #" + p.num });
+      var inp = el("input", { placeholder: gs.length ? gs[0].name : "Name", maxlength: "80", list: "dlFound", "aria-label": "Name for #" + q.num });
       var ok = el("button", { type: "submit", title: "Mark found" }, "\u2713");
       c.tform.appendChild(inp); c.tform.appendChild(ok);
       c.tform.onsubmit = function (ev) {
         ev.preventDefault();
         // Empty box + Enter accepts the top suggestion shown as the hint.
-        markFound(p, inp.value.trim() || (gs.length ? gs[0].name : ""), ok, true);
+        markFound(q, inp.value.trim() || (gs.length ? gs[0].name : ""), ok, true);
       };
     }
   }
 
+  function renderDup(c) {
+    var q = c.q, f = foundName(q.id);
+    c.dup.textContent = "";
+    var others = f && isAdmin ? (foundGroups()[f.toLowerCase()] || []).filter(function (x) { return x.id !== q.id; }) : [];
+    c.dup.classList.toggle("hidden", !others.length);
+    if (!others.length) return;
+    c.dup.appendChild(document.createTextNode(f + " is also found as " + others.map(function (x) { return "#" + x.num; }).join(", ") + ". "));
+    var b = el("button", { "class": "small", type: "button" }, "Combine into this card");
+    b.addEventListener("click", function () {
+      var ids = [];
+      others.forEach(function (x) { x.faces.forEach(function (fc) { ids.push(fc.fid); }); });
+      moveFaces(ids, q.id, b, "Combined all of " + f + "'s faces into #" + q.num + ".");
+    });
+    c.dup.appendChild(b);
+  }
+
   function refreshCard(id) {
-    var c = cards[id], t = titleFor(c.p);
+    var c = cards[id], q = c.q, t = titleFor(q);
+    c.numEl.textContent = "#" + q.num + " \u00b7 " + q.faces.length + " face" + (q.faces.length === 1 ? "" : "s") +
+      " in " + q.nfiles + " file" + (q.nfiles === 1 ? "" : "s") + (q.split ? " \u00b7 split off by organizer" : "");
     c.titleEl.textContent = t.text; c.titleEl.className = t.cls;
     if (t.badge) c.titleEl.appendChild(el("span", { "class": "badge" }, t.badge));
     c.card.classList.toggle("isfound", !!foundName(id));
-    renderGuesses(c.p, c.box);
+    c.tools.classList.toggle("hidden", !isAdmin);
+    c.ul.textContent = "";
+    q.where.forEach(function (w) { c.ul.appendChild(el("li", null, w)); });
+    renderThumbs(c); renderFixbar(c); renderDup(c);
+    renderGuesses(q, c.box);
     renderTile(c);
   }
-  function refreshAll() { PEOPLE.forEach(function (p) { refreshCard(p.id); }); applyFilter(); }
+  function refreshAll() {
+    persons.forEach(function (q) { refreshCard(q.id); });
+    refreshLists();
+    var dups = 0, fg = foundGroups();
+    for (var k in fg) if (fg[k].length > 1) dups++;
+    $("combineBtn").classList.toggle("hidden", !(isAdmin && dups));
+    $("combineBtn").textContent = "Combine people with the same name (" + dups + ")";
+    applyFilter();
+  }
 
-  function stateOf(p) {
-    var gs = guesses[p.id] || [];
+  function stateOf(q) {
+    var gs = guesses[q.id] || [];
     if (gs.some(function (g) { return g.confirmed; })) return "found";
     return gs.length ? "open" : "none";
   }
   function applyFilter() {
-    var q = $("q").value.trim().toLowerCase(), f = $("filter").value, shown = 0;
+    var qs = $("q").value.trim().toLowerCase(), f = $("filter").value, shown = 0;
     var counts = { all: 0, unknown: 0, open: 0, found: 0 };
-    PEOPLE.forEach(function (p) {
-      var st = stateOf(p), gs = guesses[p.id] || [];
+    persons.forEach(function (q) {
+      var st = stateOf(q), gs = guesses[q.id] || [];
       counts.all++; if (st !== "found") counts.unknown++; if (st === "open") counts.open++; if (st === "found") counts.found++;
       var ok = f === "all" || (f === "unknown" && st !== "found") || (f === "open" && st === "open") || (f === "found" && st === "found");
-      if (ok && q) {
-        var hay = ("#" + p.num + " " + p.where.join(" ") + " " + gs.map(function (g) { return g.name + " " + g.note; }).join(" ")).toLowerCase();
-        ok = hay.indexOf(q) !== -1;
+      if (ok && qs) {
+        var hay = ("#" + q.num + " " + q.where.join(" ") + " " + gs.map(function (g) { return g.name + " " + g.note; }).join(" ")).toLowerCase();
+        ok = hay.indexOf(qs) !== -1;
       }
-      cards[p.id].card.style.display = ok ? "" : "none";
-      cards[p.id].tile.style.display = ok ? "" : "none";
+      if (cards[q.id].fixing && isAdmin) ok = true;   // never hide a card while fixing it
+      cards[q.id].card.style.display = ok ? "" : "none";
+      cards[q.id].tile.style.display = ok ? "" : "none";
       if (ok) shown++;
     });
-    var emptyMsg = (!q && f === "unknown") ? "Everyone has a name now. Thank you for helping!" : "Nobody matches that search.";
+    var emptyMsg = (!qs && f === "unknown") ? "Everyone has a name now. Thank you for helping!" : "Nobody matches that search.";
     $("empty").textContent = emptyMsg; $("empty2").textContent = emptyMsg;
     $("empty").style.display = shown ? "none" : "";
     $("empty2").style.display = shown ? "none" : "";
@@ -467,9 +740,10 @@ form.add input.note{flex-basis:100%}
   $("tabCards").addEventListener("click", function () { setView("cards"); });
   $("tabOverview").addEventListener("click", function () { setView("overview"); });
   $("printBtn").addEventListener("click", function () { window.print(); });
-  function openCard(p) {
+  function openCard(pid) {
     setView("cards");
-    var c = cards[p.id];
+    var c = cards[pid];
+    if (!c) return;
     if (c.card.style.display === "none") { $("filter").value = "all"; $("q").value = ""; applyFilter(); }
     c.card.scrollIntoView({ behavior: "smooth", block: "center" });
     c.card.classList.add("flash");
@@ -477,25 +751,37 @@ form.add input.note{flex-basis:100%}
   }
   if (SHEETS.length) {
     var sl = $("sheetlinks");
-    sl.appendChild(document.createTextNode("Picture sheets: "));
+    sl.appendChild(document.createTextNode("Picture sheets (from the original scan): "));
     SHEETS.forEach(function (s, i) {
       if (i) sl.appendChild(document.createTextNode(" \u00b7 "));
       sl.appendChild(el("a", { href: s, target: "_blank", rel: "noopener" }, "Sheet " + (i + 1)));
     });
   }
 
-  // ------------------------------------------------ actions
+  // ------------------------------------------------ loading
   function load() {
     return api("list").then(function (r) {
       if (!r.ok) throw r;
+      // face moves first: they decide who the people are
+      var mv = r.moves || [], sig = JSON.stringify(mv);
+      if (sig !== movesSig || !persons.length) {
+        moves = {}; moveTargets = [];
+        var seenT = {};
+        mv.forEach(function (m) {
+          moves[m.faceId] = m.to;
+          if (!scanIds[m.to] && !seenT[m.to]) { seenT[m.to] = 1; moveTargets.push(m.to); }
+        });
+        movesSig = sig;
+        regroup(); buildCards();
+      }
       guesses = {};
       // Sheets can turn an ID that looks like a number into a number. Fall back
       // to the person's # so their names still show, and let the organizer's
       // visit quietly repair the sheet.
-      var known = {}, byNum = {}, broken = {};
-      PEOPLE.forEach(function (p) { known[p.id] = 1; byNum[p.num] = p.id; });
+      var byNum = {}, broken = {};
+      SCAN.forEach(function (p) { byNum[p.num] = p.id; });
       r.guesses.forEach(function (g) {
-        if (!known[g.personId] && g.personNum && byNum[g.personNum]) {
+        if (!personById[g.personId] && g.personNum && byNum[g.personNum]) {
           broken[g.personNum] = byNum[g.personNum];
           g.personId = byNum[g.personNum];
         }
@@ -506,10 +792,9 @@ form.add input.note{flex-basis:100%}
         api("repair", { map: broken }).catch(function () {});
       }
       authed = true;
-      unlocked = !!userName;   // fully on once we also know who they are
+      unlocked = !!userName;
       isAdmin = !!r.admin;
       $("adminbar").classList.toggle("hidden", !isAdmin);
-      // Once some people are found, family members start on the ones still unknown.
       if (!filterTouched && !isAdmin && r.guesses.some(function (g) { return g.confirmed; })) {
         $("filter").value = "unknown"; filterTouched = true;
       }
@@ -519,7 +804,6 @@ form.add input.note{flex-basis:100%}
 
   function myName() { return userName; }
 
-  // After the password works: ask for a name if we don't have one yet.
   function afterAuth(welcome) {
     store.set("wit_pw", password);
     if (!userName) { showNameStep(); return; }
@@ -539,6 +823,7 @@ form.add input.note{flex-basis:100%}
   $("changeName").addEventListener("click", function (e) { e.preventDefault(); showNameStep(); });
 
   function handleErr(r) {
+    busy = false;
     if (r && r.error === "bad_password") {
       authed = false; unlocked = false; isAdmin = false; status("", ""); refreshAll();
       showGate(pwIn.value || password ? "That password didn't work. Please check it and try again." : "");
@@ -560,61 +845,108 @@ form.add input.note{flex-basis:100%}
   $("unlock").addEventListener("click", unlock);
   pwIn.addEventListener("keydown", function (e) { if (e.key === "Enter") unlock(); });
 
-  function run(action, payload, btn, okMsg) {
-    if (busy) return;
-    if (!userName) { showNameStep(); return; }
+  // ------------------------------------------------ actions
+  // steps: list of [action, payload]; all are sent in order, then the page reloads once.
+  function runSteps(steps, btn, okMsg, undoFn) {
+    if (busy) return Promise.resolve();
+    if (!userName) { showNameStep(); return Promise.resolve(); }
     busy = true; if (btn) btn.disabled = true; status("Saving...");
-    var keepView = window.scrollY;
-    api(action, payload).then(function (r) {
-      if (!r.ok) throw r;
-      status(typeof okMsg === "function" ? okMsg(r) : okMsg, "ok");
-      return load();
-    }).then(function () { window.scrollTo(0, keepView); })
+    var keepView = window.scrollY, last = null;
+    var p = Promise.resolve();
+    steps.forEach(function (s) {
+      p = p.then(function () { return api(s[0], s[1]); }).then(function (r) { if (!r.ok) throw r; last = r; });
+    });
+    return p.then(function () { return load(); })
+      .then(function () {
+        window.scrollTo(0, keepView);
+        status(typeof okMsg === "function" ? okMsg(last) : okMsg, "ok", undoFn ? function () { undoFn(last); } : null);
+      })
       .catch(handleErr).then(function () { busy = false; if (btn) btn.disabled = false; });
   }
+  function run(action, payload, btn, okMsg, undoFn) { return runSteps([[action, payload]], btn, okMsg, undoFn); }
 
-  function suggest(p, name, note, btn) {
+  function suggest(q, name, note, btn) {
     name = name.trim();
     if (!name) return;
-    run("guess", { personId: p.id, personNum: p.num, name: name, note: note.trim(), by: myName() }, btn,
+    run("guess", { personId: q.id, personNum: q.num, name: name, note: note.trim(), by: myName() }, btn,
       function (r) { return r.merged ? "Someone already suggested that name, so we counted your vote." : "Thanks! Name added."; });
   }
   function vote(guessId, btn) {
     run("vote", { guessId: guessId, by: myName() }, btn,
       function (r) { return r.voted ? "Vote counted." : "Vote removed."; });
   }
-  function markFound(p, name, btn, focusNext) {
+
+  // Move faces to another person (or "new"), with Undo that puts each face back.
+  function moveFaces(fids, to, btn, msg) {
+    var prev = {};
+    fids.forEach(function (fid) { var o = ownerOf[fid]; (prev[o] = prev[o] || []).push(fid); });
+    var fromCard = null;
+    fids.forEach(function (fid) { if (cards[ownerOf[fid]]) fromCard = cards[ownerOf[fid]]; });
+    if (fromCard) fromCard.sel = {};
+    return run("move", { faceIds: fids, to: to, by: myName() }, btn, msg, function () {
+      var steps = [];
+      for (var o in prev) steps.push(["move", { faceIds: prev[o], to: o, by: myName() }]);
+      runSteps(steps, null, "Undone.");
+    });
+  }
+
+  // Mark found. If that name is already found on another card, add these faces to that person instead.
+  function markFound(q, name, btn, focusNext, guessId) {
     name = (name || "").trim();
     if (!name) { status("Type a name first.", "err"); return; }
-    var nextIdx = -1;
+    var nextP = null;
     if (focusNext) {
-      var vis = PEOPLE.filter(function (x) { return cards[x.id].tile.style.display !== "none"; });
-      nextIdx = vis.indexOf(p);
-      var nextP = vis[nextIdx + 1];
+      var vis = persons.filter(function (x) { return cards[x.id].tile.style.display !== "none"; });
+      nextP = vis[vis.indexOf(q) + 1] || null;
     }
-    run("found", { personId: p.id, personNum: p.num, name: name, by: myName() }, btn, "#" + p.num + " marked found: " + name);
-    // After saving, jump to the next unnamed face so a first pass goes quickly.
-    if (nextP) {
-      var tries = 0, t = setInterval(function () {
-        if (!busy || ++tries > 40) {
-          clearInterval(t);
-          var inp = cards[nextP.id].tform.querySelector("input");
-          if (inp) inp.focus({ preventScroll: false });
-        }
-      }, 150);
+    var existing = (foundGroups()[name.toLowerCase()] || []).filter(function (x) { return x.id !== q.id; })[0];
+    var done;
+    if (existing && !foundName(q.id)) {
+      var ids = q.faces.map(function (f) { return f.fid; });
+      done = moveFaces(ids, existing.id, btn, "#" + q.num + " added to " + foundName(existing.id) + " (#" + existing.num + ").");
+    } else {
+      done = run("found", { personId: q.id, personNum: q.num, name: name, by: myName() }, btn,
+        "#" + q.num + " marked found: " + name);
     }
+    if (nextP) done.then(function () {
+      var c = cards[nextP.id], inp = c && c.tform.querySelector("input");
+      if (inp) inp.focus();
+    });
   }
-  // Organizer export: every person, the chosen name and all suggestions with votes.
+  function adminAct(action, payload, btn) {
+    run(action, payload, btn, action === "hide" ? "Guess hidden." : (payload.value ? "Marked found." : "Marked not found."));
+  }
+
+  $("combineBtn").addEventListener("click", function () {
+    var fg = foundGroups(), steps = [], n = 0;
+    for (var k in fg) {
+      if (fg[k].length < 2) continue;
+      var target = fg[k][0], ids = [];
+      fg[k].slice(1).forEach(function (x) { x.faces.forEach(function (f) { ids.push(f.fid); }); });
+      steps.push(["move", { faceIds: ids, to: target.id, by: myName() }]); n++;
+    }
+    if (!steps.length) return;
+    var prev = {};
+    steps.forEach(function (s) { s[1].faceIds.forEach(function (fid) { var o = ownerOf[fid]; (prev[o] = prev[o] || []).push(fid); }); });
+    runSteps(steps, $("combineBtn"), "Combined " + n + " name" + (n > 1 ? "s" : "") + " into one card each.", function () {
+      var back = [];
+      for (var o in prev) back.push(["move", { faceIds: prev[o], to: o, by: myName() }]);
+      runSteps(back, null, "Undone.");
+    });
+  });
+
+  // Organizer export: every person, their name, all suggestions, and which faces are theirs.
   function exportNames() {
-    var out = { version: 1, exported: new Date().toISOString(), people: [] };
+    var out = { version: 2, exported: new Date().toISOString(), people: [] };
     var c = { found: 0, likely: 0, unknown: 0 };
-    PEOPLE.forEach(function (p) {
-      var gs = sortedGuesses(p.id), f = gs.filter(function (g) { return g.confirmed; })[0];
+    persons.forEach(function (q) {
+      var gs = sortedGuesses(q.id), f = gs.filter(function (g) { return g.confirmed; })[0];
       var top = f || gs[0];
       var st = f ? "found" : (gs.length ? "likely" : "unknown");
       c[st]++;
       out.people.push({
-        id: p.id, num: p.num, status: st, name: top ? top.name : "", votes: top ? top.votes : 0,
+        id: q.id, num: q.num, status: st, name: top ? top.name : "", votes: top ? top.votes : 0,
+        faces: q.faces.map(function (fc) { return fc.fid; }),
         guesses: gs.map(function (g) {
           return { name: g.name, votes: g.votes, voters: g.voters, by: g.by, note: g.note, found: g.confirmed };
         })
@@ -626,13 +958,11 @@ form.add input.note{flex-basis:100%}
     status("Downloaded names.json: " + c.found + " found, " + c.likely + " likely, " + c.unknown + " unknown.", "ok");
   }
   $("exportBtn").addEventListener("click", function () {
-    load().then(exportNames).catch(handleErr);   // refresh first so the file is up to date
+    load().then(exportNames).catch(handleErr);
   });
 
-  function adminAct(action, payload, btn) {
-    run(action, payload, btn, action === "hide" ? "Guess hidden." : (payload.value ? "Marked found." : "Marked not found."));
-  }
-
+  // ------------------------------------------------ start
+  regroup();
   buildCards();
   setView(store.get("wit_view") === "overview" ? "overview" : "cards");
   refreshAll();
