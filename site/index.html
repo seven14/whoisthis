@@ -94,6 +94,9 @@ form.add input.note{flex-basis:100%}
 .tile form input{min-width:0;flex:1;font-size:14px;padding:5px 6px;border:1px solid #cfc7bb;border-radius:6px}
 .tile form button{padding:4px 8px;font-size:14px}
 .tile .undo{font-size:12px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;align-self:flex-start;cursor:pointer}
+.tile .ignlink{font-size:12px;color:var(--warn);background:none;border:0;padding:0;text-decoration:underline;align-self:flex-start;cursor:pointer}
+.card.ignoredcard{background:#f1efeb;border-color:#d8d2c8}
+.badge.gray{background:#8a837a}
 .hidden{display:none !important}
 #pop{position:fixed;z-index:50;pointer-events:none;display:none;background:#fff;padding:5px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);width:330px}
 #pop .pf{display:block;width:200px;height:200px;border-radius:7px;object-fit:cover;margin:0 auto}
@@ -110,12 +113,13 @@ form.add input.note{flex-basis:100%}
 #lb .lbtools{display:flex;gap:8px}
 #lb .lbtools button{background:#fff;color:#222;border-color:#fff;padding:6px 12px;font-size:14px}
 @media print{
-  header,.gate,.bar,.adminbar,#grid,.ovhead,.tile form,.tile .undo{display:none !important}
+  header,.gate,.bar,.adminbar,#grid,.ovhead,.tile form,.tile .undo,.tile .ignlink{display:none !important}
   body{background:#fff}
   #overview{display:block !important;padding:0}
   .tiles{grid-template-columns:repeat(5,1fr);gap:8px}
   .tile{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
   .tile.isfound{border:2px solid #000}
+  .tile.isignored{display:none !important}
 }
 </style>
 </head>
@@ -154,12 +158,13 @@ form.add input.note{flex-basis:100%}
     <option value="unknown">Still need a name</option>
     <option value="open">Has guesses, not found</option>
     <option value="found">Found</option>
+    <option value="ignored" hidden>Ignored (organizer)</option>
   </select>
 </div>
 <div class="adminbar hidden" id="adminbar">
   <span class="txt"><b>Organizer mode.</b> Type a name under a face in <b>Overview</b> and press Enter to mark it Found.
   Picking a name that is already found adds these faces to that person.
-  Use <b>Fix faces</b> on a card to move wrong faces to someone else.</span>
+  Use <b>Fix faces</b> on a card to move wrong faces to someone else. <b>Ignore</b> hides people who aren't family.</span>
   <button class="small hidden" id="combineBtn">Combine people with the same name</button>
   <button class="small" id="exportBtn">Download names (for slideshow)</button>
 </div>
@@ -226,7 +231,8 @@ form.add input.note{flex-basis:100%}
     if (p.num > maxScanNum) maxScanNum = p.num;
     p.faces.forEach(function (f) { f.home = p.id; faceById[f.fid] = f; });
   });
-  var persons = [], personById = {}, ownerOf = {};
+  var IGNORE = "xignored";     // faces moved here are hidden from everyone but the organizer
+  var persons = [], personById = {}, ownerOf = {}, ignoredP = null;
 
   function regroup() {
     var byId = {}, list = [];
@@ -236,7 +242,10 @@ form.add input.note{flex-basis:100%}
     });
     var n = maxScanNum;
     moveTargets.forEach(function (to) {
-      if (!byId[to]) { var q = { id: to, num: ++n, faces: [], homeBest: null, bigBest: null, split: true }; byId[to] = q; list.push(q); }
+      if (byId[to]) return;
+      var q = to === IGNORE ? { id: to, num: 0, faces: [], homeBest: null, bigBest: null }
+                            : { id: to, num: ++n, faces: [], homeBest: null, bigBest: null, split: true };
+      byId[to] = q; list.push(q);
     });
     ownerOf = {};
     SCAN.forEach(function (p) {
@@ -262,8 +271,11 @@ form.add input.note{flex-basis:100%}
       q.nfiles = Object.keys(files).length;
     });
     personById = byId;
-    persons = list.filter(function (q) { return q.faces.length; });
+    ignoredP = byId[IGNORE] && byId[IGNORE].faces.length ? byId[IGNORE] : null;
+    if (ignoredP) ignoredP.ignored = true;
+    persons = list.filter(function (q) { return q.faces.length && q.id !== IGNORE; });
   }
+  function allCards() { return ignoredP ? persons.concat([ignoredP]) : persons; }
 
   // ------------------------------------------------ sign-in
   // A link ending in #key=PASSWORD signs people in with no typing.
@@ -413,6 +425,7 @@ form.add input.note{flex-basis:100%}
     return "";
   }
   function titleFor(q) {
+    if (q.ignored) return { text: "Ignored faces", cls: "title unknown", badge: "Hidden from family", gray: true };
     var f = foundName(q.id), gs = sortedGuesses(q.id);
     if (f) return { text: f, cls: "title", badge: "Found" };
     if (gs.length) return { text: "Maybe " + gs[0].name + "?", cls: "title", badge: null };
@@ -461,6 +474,10 @@ form.add input.note{flex-basis:100%}
   // ------------------------------------------------ cards
   function renderGuesses(q, box) {
     box.textContent = "";
+    if (q.ignored) {
+      box.appendChild(el("div", { "class": "locked" }, "Only you can see these. Use Fix faces to move any back to a person, or restore them all to the cards they came from."));
+      return;
+    }
     if (!API) { box.appendChild(el("div", { "class": "locked" }, "Name suggestions are not switched on yet.")); return; }
     if (!unlocked) { box.appendChild(el("div", { "class": "locked" }, "Enter the family password and your name at the top of the page to see and suggest names.")); return; }
     sortedGuesses(q.id).forEach(function (g) {
@@ -516,8 +533,8 @@ form.add input.note{flex-basis:100%}
     var keep = {};   // remember open "fix" / "show all" states across rebuilds
     for (var id in cards) keep[id] = { fixing: cards[id].fixing, expanded: cards[id].expanded };
     grid.textContent = ""; tilesEl.textContent = ""; cards = {};
-    persons.forEach(function (q) {
-      var card = el("section", { "class": "card", id: "p" + q.num, "data-pid": q.id });
+    allCards().forEach(function (q) {
+      var card = el("section", { "class": "card", id: q.ignored ? "pignored" : "p" + q.num, "data-pid": q.id });
       var top = el("div", { "class": "top" });
       var best = el("img", { "class": "best", src: q.bestSrc, loading: "lazy", alt: "Person " + q.num, "data-fid": q.bestFace.fid });
       top.appendChild(best);
@@ -537,6 +554,9 @@ form.add input.note{flex-basis:100%}
       var tools = el("div", { "class": "toolrow hidden" });
       var fixBtn = el("button", { "class": "small ghost", type: "button" }, "Fix faces");
       tools.appendChild(fixBtn);
+      var ignBtn = el("button", { "class": "small danger", type: "button",
+                                  title: "Not family: hide every face on this card from everyone" }, "Ignore this person");
+      tools.appendChild(ignBtn);
       card.appendChild(tools);
       var fixbar = el("div", { "class": "fixbar hidden" });
       card.appendChild(fixbar);
@@ -560,13 +580,17 @@ form.add input.note{flex-basis:100%}
       tile.appendChild(tform);
       tilesEl.appendChild(tile);
 
-      var c = { q: q, card: card, numEl: numEl, titleEl: titleEl, thumbs: thumbs, more: more, dup: dup, tools: tools,
+      var c = { q: q, card: card, numEl: numEl, titleEl: titleEl, thumbs: thumbs, more: more, dup: dup, tools: tools, ignBtn: ignBtn,
                 fixbar: fixbar, ul: ul, box: box, tile: tile, tn: tn, tl: tl, tform: tform, sel: {},
                 fixing: keep[q.id] ? keep[q.id].fixing : false, expanded: keep[q.id] ? keep[q.id].expanded : false };
       cards[q.id] = c;
       timg.addEventListener("click", function () { openCard(q.id); });
       more.addEventListener("click", function () { c.expanded = !c.expanded; renderThumbs(c); });
       fixBtn.addEventListener("click", function () { c.fixing = !c.fixing; c.sel = {}; renderThumbs(c); renderFixbar(c); });
+      ignBtn.addEventListener("click", function () {
+        if (q.ignored) restoreFaces(q.faces.map(function (f) { return f.fid; }), ignBtn);
+        else ignoreFaces(q.faces.map(function (f) { return f.fid; }), ignBtn, "#" + q.num);
+      });
     });
     grid.appendChild(el("div", { "class": "empty", id: "empty", style: "display:none" }));
     tilesEl.appendChild(el("div", { "class": "empty", id: "empty2", style: "display:none" }));
@@ -597,7 +621,8 @@ form.add input.note{flex-basis:100%}
     bar.classList.toggle("hidden", !(c.fixing && isAdmin));
     if (!(c.fixing && isAdmin)) return;
     var ids = Object.keys(c.sel);
-    bar.appendChild(el("b", null, ids.length ? ids.length + " selected" : "Click the faces that are NOT this person."));
+    bar.appendChild(el("b", null, ids.length ? ids.length + " selected" :
+      (q.ignored ? "Click any faces that ARE family, then move or restore them." : "Click the faces that are NOT this person.")));
     var all = el("button", { "class": "small ghost", type: "button" }, ids.length === q.faces.length ? "Select none" : "Select all");
     all.addEventListener("click", function () {
       if (ids.length === q.faces.length) c.sel = {}; else q.faces.forEach(function (f) { c.sel[f.fid] = 1; });
@@ -618,13 +643,27 @@ form.add input.note{flex-basis:100%}
       moveFaces(ids, "new", nw, ids.length + " face" + (ids.length > 1 ? "s" : "") + " moved to a new person.");
     });
     bar.appendChild(target); bar.appendChild(mv); bar.appendChild(nw);
+    var ig = el("button", { "class": q.ignored ? "" : "danger", type: "button" }, q.ignored ? "Restore selected" : "Ignore selected");
+    ig.disabled = !ids.length;
+    ig.addEventListener("click", function () {
+      if (q.ignored) restoreFaces(ids, ig); else ignoreFaces(ids, ig, ids.length + " face" + (ids.length > 1 ? "s" : ""));
+    });
+    bar.appendChild(ig);
     bar.appendChild(el("div", { "class": "hint" }, "Hover a face to see the whole photo it came from. Moving every face empties this card and it disappears."));
   }
 
   function renderTile(c) {
     var q = c.q, f = foundName(q.id), gs = sortedGuesses(q.id);
-    c.tile.className = "tile" + (f ? " isfound" : "");
-    c.tn.textContent = "#" + q.num + " ";
+    c.tile.className = "tile" + (f ? " isfound" : "") + (q.ignored ? " isignored" : "");
+    c.tn.textContent = (q.ignored ? "Ignored" : "#" + q.num) + " ";
+    var oldIg = c.tile.querySelector(".ignlink");
+    if (oldIg) oldIg.remove();
+    if (isAdmin && !q.ignored && !f) {
+      var il = el("button", { "class": "ignlink", type: "button", title: "Not family: hide this person" }, "ignore (not family)");
+      il.addEventListener("click", function () { ignoreFaces(q.faces.map(function (x) { return x.fid; }), il, "#" + q.num); });
+      c.tile.appendChild(il);
+    }
+    if (q.ignored) { c.tl.textContent = ""; c.tform.className = "hidden"; return; }
     c.tn.appendChild(el("span", null, q.faces.length + " face" + (q.faces.length === 1 ? "" : "s")));
     if (f) { c.tl.textContent = "\u2713 " + f; c.tl.className = "tl found"; }
     else if (unlocked && gs.length) { c.tl.textContent = "Maybe " + gs[0].name + "?"; c.tl.className = "tl maybe"; }
@@ -672,11 +711,14 @@ form.add input.note{flex-basis:100%}
 
   function refreshCard(id) {
     var c = cards[id], q = c.q, t = titleFor(q);
-    c.numEl.textContent = "#" + q.num + " \u00b7 " + q.faces.length + " face" + (q.faces.length === 1 ? "" : "s") +
+    c.numEl.textContent = (q.ignored ? "Not family \u00b7 " : "#" + q.num + " \u00b7 ") + q.faces.length + " face" + (q.faces.length === 1 ? "" : "s") +
       " in " + q.nfiles + " file" + (q.nfiles === 1 ? "" : "s") + (q.split ? " \u00b7 split off by organizer" : "");
     c.titleEl.textContent = t.text; c.titleEl.className = t.cls;
-    if (t.badge) c.titleEl.appendChild(el("span", { "class": "badge" }, t.badge));
+    if (t.badge) c.titleEl.appendChild(el("span", { "class": "badge" + (t.gray ? " gray" : "") }, t.badge));
     c.card.classList.toggle("isfound", !!foundName(id));
+    c.card.classList.toggle("ignoredcard", !!q.ignored);
+    c.ignBtn.textContent = q.ignored ? "Restore all to their original cards" : "Ignore this person";
+    c.ignBtn.className = "small " + (q.ignored ? "" : "danger");
     c.tools.classList.toggle("hidden", !isAdmin);
     c.ul.textContent = "";
     q.where.forEach(function (w) { c.ul.appendChild(el("li", null, w)); });
@@ -685,7 +727,7 @@ form.add input.note{flex-basis:100%}
     renderTile(c);
   }
   function refreshAll() {
-    persons.forEach(function (q) { refreshCard(q.id); });
+    allCards().forEach(function (q) { refreshCard(q.id); });
     refreshLists();
     var dups = 0, fg = foundGroups();
     for (var k in fg) if (fg[k].length > 1) dups++;
@@ -710,16 +752,28 @@ form.add input.note{flex-basis:100%}
         var hay = ("#" + q.num + " " + q.where.join(" ") + " " + gs.map(function (g) { return g.name + " " + g.note; }).join(" ")).toLowerCase();
         ok = hay.indexOf(qs) !== -1;
       }
+      if (f === "ignored") ok = false;
       if (cards[q.id].fixing && isAdmin) ok = true;   // never hide a card while fixing it
       cards[q.id].card.style.display = ok ? "" : "none";
       cards[q.id].tile.style.display = ok ? "" : "none";
       if (ok) shown++;
     });
-    var emptyMsg = (!qs && f === "unknown") ? "Everyone has a name now. Thank you for helping!" : "Nobody matches that search.";
+    var ignOpt = $("filter").querySelector('option[value="ignored"]');
+    ignOpt.hidden = !isAdmin;
+    if (!isAdmin && f === "ignored") { $("filter").value = "all"; return applyFilter(); }
+    counts.ignored = ignoredP ? ignoredP.faces.length : 0;
+    if (ignoredP) {
+      var showIg = isAdmin && (f === "ignored" || (cards[IGNORE] && cards[IGNORE].fixing));
+      cards[IGNORE].card.style.display = showIg ? "" : "none";
+      cards[IGNORE].tile.style.display = "none";
+      if (showIg) shown++;
+    }
+    var emptyMsg = f === "ignored" ? "Nothing is ignored." :
+      (!qs && f === "unknown") ? "Everyone has a name now. Thank you for helping!" : "Nobody matches that search.";
     $("empty").textContent = emptyMsg; $("empty2").textContent = emptyMsg;
     $("empty").style.display = shown ? "none" : "";
     $("empty2").style.display = shown ? "none" : "";
-    var labels = { all: "Everyone", unknown: "Still need a name", open: "Has guesses, not found", found: "Found" };
+    var labels = { all: "Everyone", unknown: "Still need a name", open: "Has guesses, not found", found: "Found", ignored: "Ignored faces" };
     Array.prototype.forEach.call($("filter").options, function (o) {
       o.textContent = labels[o.value] + (unlocked ? " (" + counts[o.value] + ")" : "");
     });
@@ -890,6 +944,25 @@ form.add input.note{flex-basis:100%}
     });
   }
 
+  function ignoreFaces(fids, btn, what) {
+    return moveFaces(fids, IGNORE, btn, what + " ignored (hidden from everyone). See them under the \u201cIgnored faces\u201d filter.");
+  }
+  // Put faces back on the card the scan originally gave them.
+  function restoreFaces(fids, btn) {
+    var byHome = {};
+    fids.forEach(function (fid) { var h = faceById[fid].home; (byHome[h] = byHome[h] || []).push(fid); });
+    var prev = {};
+    fids.forEach(function (fid) { var o = ownerOf[fid]; (prev[o] = prev[o] || []).push(fid); });
+    var steps = [];
+    for (var h in byHome) steps.push(["move", { faceIds: byHome[h], to: h === IGNORE ? "new" : h, by: myName() }]);
+    if (cards[IGNORE]) cards[IGNORE].sel = {};
+    return runSteps(steps, btn, fids.length + " face" + (fids.length > 1 ? "s" : "") + " restored.", function () {
+      var back = [];
+      for (var o in prev) back.push(["move", { faceIds: prev[o], to: o, by: myName() }]);
+      runSteps(back, null, "Undone.");
+    });
+  }
+
   // Mark found. If that name is already found on another card, add these faces to that person instead.
   function markFound(q, name, btn, focusNext, guessId) {
     name = (name || "").trim();
@@ -952,6 +1025,8 @@ form.add input.note{flex-basis:100%}
         })
       });
     });
+    if (ignoredP) out.people.push({ id: IGNORE, num: 0, status: "ignored", name: "", votes: 0,
+                                    faces: ignoredP.faces.map(function (fc) { return fc.fid; }), guesses: [] });
     var blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
     var a = el("a", { href: URL.createObjectURL(blob), download: "names.json" });
     document.body.appendChild(a); a.click(); a.remove();
